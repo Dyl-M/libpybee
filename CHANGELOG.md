@@ -10,53 +10,70 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `Library` reads the MusicBee XML export from a binary file-like object as well as a path (from libpytunes issue
-  #67)
+  #67); iTunes binary plists are not supported
 - `Track.composer_list` from MusicBee's `Composer1`, `Composer2`, ... tags
-- `Track.loved` (`Love` tag), `Track.start_time` / `Track.stop_time` (`Start` / `End` tags, milliseconds)
+- `Track.loved` (`Love` tag) and `Track.start_time` / `Track.stop_time` (`Start` / `End` tags, in milliseconds)
 - `Playlist.description` (`Description` tag)
-- Playlist folders record their parent folder in `parent_id` (nested folders)
-- `__version__`, `__all__` and a `py.typed` marker (PEP 561)
-- Sphinx documentation (Furo theme) with an API reference generated from the docstrings, replacing the mkdocs site
-  and the `_examples` scripts
+- `parent_id` on playlist folders, linking nested folders to their parent
+- `__version__`, `__author__`, `__all__` and a `py.typed` marker (PEP 561)
+- Sphinx documentation (Furo theme): getting started, examples and an API reference with attribute to XML tag tables
+- Contributing guide, security policy and roadmap
+- CI: lint (ruff, yamllint), strict type checking (mypy), tests on the highest and lowest allowed dependency versions,
+  CodeQL analysis, and DeepSource coverage reporting
+- Automated releases with python-semantic-release and PyPI publishing through trusted publishing (OIDC)
+- `main` → `dev` / `docs` back-merge after every release
 
 ### Changed
 
 - **Breaking:** `Track` and `Playlist` are dataclasses built with `Track(id=...)` / `Playlist(id=...)` instead of
-  `Track(t_id=...)` / `Playlist(p_id=...)` (from libpytunes PR #75)
-- **Breaking:** modules are private (`libpybee._library`, ...); import every name from `libpybee` directly
-- **Breaking:** duplicate IDs are checked per library; the `Track.all_tracks` and `Playlist.all_playlists` class
-  sets are removed
-- **Breaking:** `Track.rating` and `Track.album_rating` are `int` (as written in the XML), `Track.compilation`
-  defaults to `False` and `Track.genre` to `[]`
-- **Breaking:** requires Python 3.11 or newer (3.8, 3.9 and 3.10 are end-of-life)
-- Packaging moves to `pyproject.toml` (hatchling, uv); releases are automated with python-semantic-release and
-  published to PyPI through trusted publishing, with `v`-prefixed tags
-- `music_folder` is URL-decoded; `Library.__str__` shows the library file and the music folder
+  `Track(t_id=...)` / `Playlist(p_id=...)` (from libpytunes PR #75); equality and hashing stay identity-based
+- **Breaking:** modules are private (`libpybee._library`, `_track`, `_playlist`): import every name from `libpybee`
+- **Breaking:** duplicate track and playlist IDs are checked per library instead of process-wide
+- **Breaking:** values keep the type MusicBee writes in the XML: `Track.rating` and `Track.album_rating` are `int`,
+  `Track.compilation` defaults to `False` and `Track.genre` to `[]`
+- **Breaking:** require Python 3.11 or newer
+- Package with `pyproject.toml`, uv and hatchling; the runtime dependency is a compatible range (`unidecode>=1.4,<2`)
+- Release tags are `v`-prefixed from now on (`v0.3.0`)
+- Register playlist folders before playlists, so a playlist listed before its folder is still attached to it
+- URL-decode `Library.music_folder`; `Library.__str__` shows the library file and the music folder
+- Keep the XML test fixtures in `_tests/fixtures/` and replace the unittest script with a pytest suite
+- Maintain `CHANGELOG.md` by hand in the Keep a Changelog format
+- Target `dev` with monthly Dependabot updates (uv and GitHub Actions)
+
+### Removed
+
+- `Track.all_tracks` and `Playlist.all_playlists` class sets
+- Support for Python 3.8, 3.9 and 3.10 (end-of-life)
+- `setup.py` and `requirements.txt`
+- mkdocs documentation site and the `_examples` scripts, replaced by the Sphinx documentation
+- Changelog generation bot
 
 ### Fixed
 
 - `Track.file_location` no longer starts with `/` before the drive letter (`/D:/Music/...`)
-- `Track.episode_date` is declared on `Track` (it was set by `Library` on an undeclared attribute)
+- `Track.episode_date` is a declared `Track` attribute (it was set on an undeclared attribute)
 - Loading two libraries in the same process no longer raises `DuplicateTrackError`
-- A playlist listed before its folder in the XML is still attached to that folder
 
 ## [0.2.1] - 2025-05-16
 
 ### Changed
 
-- Update `unidecode` requirement to `~=1.4.0`
+- Update the `unidecode` requirement to `~=1.4.0`
+- Check dependencies monthly, grouped in a single pull request
+- Add the project visual to the README
 
 ## [0.2.0] - 2024-08-30
 
 ### Added
 
-- `Library.playlist_folders`: every playlist folder, keyed by Playlist Persistent ID
+- `Library.playlist_folders`: every playlist folder, keyed by its Playlist Persistent ID
 - `Playlist.folder_id`
-- Documentation website on GitHub Pages
+- Documentation website on GitHub Pages (usage and references)
+- Example scripts
 
 ### Changed
 
-- `Library.get_tracks`, `get_playlist` and `multi_tag` are private
+- Make `Library.get_tracks`, `get_playlist` and `multi_tag` private
 
 ### Removed
 
@@ -66,7 +83,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Track and playlist IDs are zero-padded to the number of digits of the track count
+- Zero-pad track and playlist IDs to the number of digits of the track count
+- Run the test workflow on the `dev` branch too
+- Update README badges, usage section and installation commands
 
 ### Fixed
 
@@ -76,10 +95,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- First release, forked from [libpytunes](https://github.com/liamks/libpytunes) and adapted to MusicBee's library
-  export
+- First release, forked from [libpytunes](https://github.com/liamks/libpytunes) and rewritten for MusicBee's library
+  export: `Library`, `Track` and `Playlist` objects, multi-valued `Artist` / `Genre` tags
+- Unit tests on Python 3.8 to 3.11 with two real MusicBee libraries
+- PyPI publishing workflow, issue templates and DeepSource configuration
 
-[Unreleased]: https://github.com/Dyl-M/libpybee/compare/0.2.1...HEAD
+### Removed
+
+- Source code inherited from libpytunes
+
+[Unreleased]: https://github.com/Dyl-M/libpybee/compare/0.2.1...dev
 [0.2.1]: https://github.com/Dyl-M/libpybee/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/Dyl-M/libpybee/compare/0.1.1...0.2.0
 [0.1.1]: https://github.com/Dyl-M/libpybee/compare/0.1.0...0.1.1
