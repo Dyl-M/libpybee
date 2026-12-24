@@ -1,96 +1,84 @@
-<a id="0.2.1"></a>
-# [0.2.1](https://github.com/Dyl-M/libpybee/releases/tag/0.2.1) - 2025-05-16
+# Changelog
 
-## What's Changed
-* Update license copyright year(s) by [@Dyl-M](https://github.com/Dyl-M) in [#18](https://github.com/Dyl-M/libpybee/pull/18)
-* deps(python): update unidecode requirement from ~=1.3.8 to ~=1.4.0 in the all-dependencies group by [@dependabot](https://github.com/dependabot) in [#19](https://github.com/Dyl-M/libpybee/pull/19)
+All notable changes to this project will be documented in this file.
 
-[Changes][0.2.1]
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
 
-<a id="0.2.0"></a>
-# [0.2.0](https://github.com/Dyl-M/libpybee/releases/tag/0.2.0) - 2024-08-30
+### Added
 
-## What's Changed
+- `Library` accepts a binary file-like object as well as a path (from libpytunes issue #67)
+- `Track.composer_list` from MusicBee's `Composer1`, `Composer2`, ... tags
+- `Track.loved` (`Love` tag), `Track.start_time` / `Track.stop_time` (`Start` / `End` tags, milliseconds)
+- `Playlist.description` (`Description` tag)
+- Playlist folders record their parent folder in `parent_id` (nested folders)
+- `__version__`, `__all__` and a `py.typed` marker (PEP 561)
+- Sphinx documentation (Furo theme) with an API reference generated from the docstrings
 
-New playlist folder handling and few documentation changes.
+### Changed
 
-> docs(workflow): New GH Action for CHANGELOG generation. by [@Dyl-M](https://github.com/Dyl-M) in [#12](https://github.com/Dyl-M/libpybee/pull/12)
-> docs(GH Pages): Init. GH Pages for documentation by [@Dyl-M](https://github.com/Dyl-M) in [#13](https://github.com/Dyl-M/libpybee/pull/13)
-> 📄 "I ain't reading all that" (you should tho). by [@Dyl-M](https://github.com/Dyl-M) in [#14](https://github.com/Dyl-M/libpybee/pull/14)
-> 🖌️ Wait, that's it? by [@Dyl-M](https://github.com/Dyl-M) in [#15](https://github.com/Dyl-M/libpybee/pull/15)
-> 📁 Thanks to someone, I discover playlist folders by [@Dyl-M](https://github.com/Dyl-M) in [#16](https://github.com/Dyl-M/libpybee/pull/16)
-> 📄 Documentation - v0.2.0 by [@Dyl-M](https://github.com/Dyl-M) in [#17](https://github.com/Dyl-M/libpybee/pull/17)
+- **Breaking:** `Track` and `Playlist` are dataclasses built with `Track(id=...)` / `Playlist(id=...)` instead of
+  `Track(t_id=...)` / `Playlist(p_id=...)` (from libpytunes PR #75)
+- **Breaking:** modules are private (`libpybee._library`, ...); import every name from `libpybee` directly
+- **Breaking:** duplicate IDs are checked per library; the `Track.all_tracks` and `Playlist.all_playlists` class
+  sets are removed
+- **Breaking:** `Track.rating` and `Track.album_rating` are `int` (as written in the XML), `Track.compilation`
+  defaults to `False` and `Track.genre` to `[]`
+- **Breaking:** requires Python 3.11 or newer (3.8, 3.9 and 3.10 are end-of-life)
+- Packaging moves to `pyproject.toml` (hatchling, uv); releases are automated with python-semantic-release and
+  published to PyPI through trusted publishing, with `v`-prefixed tags
+- `music_folder` is URL-decoded; `Library.__str__` shows the library file and the music folder
 
-#### 🛠️ Fix and changes
+### Fixed
 
-* **Library**:
-  - `n_tracks` and `n_playlists` attributes removed.
-  - `playlist_folders` attribute added: contains all playlist folders with the Playlist Persistent ID as key.
+- `Track.file_location` no longer starts with `/` before the drive letter (`/D:/Music/...`)
+- `Track.episode_date` is declared on `Track` (it was set by `Library` on an undeclared attribute)
+- Loading two libraries in the same process no longer raises `DuplicateTrackError`
+- A playlist listed before its folder in the XML is still attached to that folder
 
-* **Playlist**:
-  - `folder_id` attribute added.
-  - `n_tracks` attribute removed.
+## [0.2.1] - 2025-05-16
 
-* **Track**: `episode_date` attribute removed.
+### Changed
 
-#### 📐 Minor changes
+- Update `unidecode` requirement to `~=1.4.0`
 
-* **Library**: `get_tracks`, `get_playlist` and `multi_tag` set as private (`__get_tracks` / `__get_playlist` / `__multi_tag`).
+## [0.2.0] - 2024-08-30
 
-#### 📄 Documentation
+### Added
 
-* New GH Action for CHANGELOG generation (already up before tag 0.2.0)
-* README update (already up before tag 0.2.0)
-* Full documentation ➡️ [dyl-m.github.io/libpybee/](https://dyl-m.github.io/libpybee/) (already up before tag 0.2.0)
+- `Library.playlist_folders`: every playlist folder, keyed by Playlist Persistent ID
+- `Playlist.folder_id`
+- Documentation website on GitHub Pages
 
-[Changes][0.2.0]
+### Changed
 
+- `Library.get_tracks`, `get_playlist` and `multi_tag` are private
 
-<a id="0.1.1"></a>
-# [0.1.1](https://github.com/Dyl-M/libpybee/releases/tag/0.1.1) - 2024-08-20
+### Removed
 
-## What's Changed
+- `Library.n_tracks`, `Library.n_playlists`, `Playlist.n_tracks` and `Track.episode_date`
 
-Fix regarding the "Grouping" tag, not used by everyone on every track. See the following MR for details.
-> 🏷️ Not everyone uses the “Grouping” tag... by [@Dyl-M](https://github.com/Dyl-M) in [#11](https://github.com/Dyl-M/libpybee/pull/11)
+## [0.1.1] - 2024-08-20
 
-#### 🛠️ Important fix
-* `Track.grouping` set as `None` if "Grouping" tag is not filled.
+### Changed
 
-#### 📐 Minor changes
-* Adding the `dev` branch to trigger the Tests Workflow
-* Renaming existing test file + add a 2nd one
-* Digits adjustement for Playlist and Track IDs (based on number of tracks)
+- Track and playlist IDs are zero-padded to the number of digits of the track count
 
-#### 📄 Documentation / README
-* New badges for Unit Tests and Badges
-* New badge for package version (PyPi)
-* Code from __sandbox.py used for "Usage" section for now.
+### Fixed
 
-[Changes][0.1.1]
+- `Track.grouping` is `None` when the `Grouping` tag is not filled
 
+## [0.1.0] - 2024-08-20
 
-<a id="0.1.0"></a>
-# [0.1.0](https://github.com/Dyl-M/libpybee/releases/tag/0.1.0) - 2024-08-20
+### Added
 
-## What's Changed
+- First release, forked from [libpytunes](https://github.com/liamks/libpytunes) and adapted to MusicBee's library
+  export
 
-* This is the very first version of the project, with the first test publication on PyPi.
-* Most of the major changes between `libpytunes` and this publication have been made with the following merge: 
-  > "🐝🐍 This is the beginning. by [@Dyl-M](https://github.com/Dyl-M) in https://github.com/Dyl-M/libpybee/pull/6"
-
-## "New" Contributors
-* [@Dyl-M](https://github.com/Dyl-M)
-* Assistance by [@deepsource-autofix](https://github.com/deepsource-autofix) and [@dependabot](https://github.com/dependabot)
-* Previous contributors from `libpytunes` are listed [here](https://github.com/liamks/libpytunes/graphs/contributors)
-
-[Changes][0.1.0]
-
-
+[Unreleased]: https://github.com/Dyl-M/libpybee/compare/0.2.1...HEAD
 [0.2.1]: https://github.com/Dyl-M/libpybee/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/Dyl-M/libpybee/compare/0.1.1...0.2.0
 [0.1.1]: https://github.com/Dyl-M/libpybee/compare/0.1.0...0.1.1
 [0.1.0]: https://github.com/Dyl-M/libpybee/tree/0.1.0
-
-<!-- Generated by https://github.com/rhysd/changelog-from-release v3.9.0 -->
