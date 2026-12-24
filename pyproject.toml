@@ -1,0 +1,164 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "libpybee"
+version = "0.2.1"
+description = "MusicBee Library Parser in Python (based on Liam Kaufman's \"libpytunes\")."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [
+    { name = "Dylan Monfret", email = "dyl_m.dev@proton.me" },
+]
+keywords = ["musicbee", "itunes", "library", "playlist", "parser", "music"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+dependencies = [
+    "unidecode>=1.4,<2",
+]
+
+[project.urls]
+Homepage = "https://github.com/Dyl-M/libpybee"
+Documentation = "https://dyl-m.github.io/libpybee/"
+Repository = "https://github.com/Dyl-M/libpybee"
+Issues = "https://github.com/Dyl-M/libpybee/issues"
+Changelog = "https://github.com/Dyl-M/libpybee/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    { include-group = "test" },
+    "ruff==0.17.3",
+    "mypy==2.4.1",
+]
+test = [
+    "pytest==9.2.0",
+    "coverage==7.17.0",
+]
+docs = [
+    "furo==2025.12.19; python_version >= '3.12'",
+    "myst-parser==5.1.0; python_version >= '3.12'",
+    "sphinx==9.1.1; python_version >= '3.12'",
+    "sphinx-autobuild==2025.8.25; python_version >= '3.12'",
+    "sphinx-autodoc-typehints==3.17.4; python_version >= '3.12'",
+    "sphinx-copybutton==0.5.2; python_version >= '3.12'"
+]
+
+[tool.hatch.build.targets.sdist]
+# The XML fixtures weigh ~26 MB: keep them out of the source distribution
+exclude = ["_tests/*.xml", "_media", "_docs", ".github"]
+
+# --- Ruff ---
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "F", # pyflakes
+    "E", # pycodestyle errors
+    "W", # pycodestyle warnings
+    "I", # isort
+    "UP", # pyupgrade
+    "B", # flake8-bugbear
+    "SIM", # flake8-simplify
+    "RUF", # ruff-specific rules
+    "D", # pydocstyle
+    "N", # pep8-naming
+    "ANN", # flake8-annotations
+    "S", # flake8-bandit (security)
+    "T20", # flake8-print
+    "PT", # flake8-pytest-style
+    "RET", # flake8-return
+    "TCH", # flake8-type-checking
+]
+ignore = [
+    "D104", # missing docstring in public package
+    "RUF022", # __all__ sorting (we use comment-grouped entries)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"_tests/**" = ["ANN", "S101"]
+"_examples/**" = ["T20"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.isort]
+known-first-party = ["libpybee"]
+force-sort-within-sections = true
+section-order = ["future", "standard-library", "third-party", "first-party", "local-folder"]
+
+# --- Mypy ---
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = ["unidecode"]
+ignore_missing_imports = true
+
+# --- Pytest ---
+
+[tool.pytest.ini_options]
+testpaths = ["_tests"]
+pythonpath = ["."]
+addopts = "-v --strict-markers --tb=short"
+
+# --- Coverage ---
+
+[tool.coverage.run]
+source = ["libpybee"]
+omit = ["_tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 0
+
+# --- Semantic Release ---
+
+[tool.semantic_release]
+version_toml = ["pyproject.toml:project.version"]
+version_variables = [
+    "libpybee/__init__.py:__version__",
+]
+commit_message = "chore(release): v{version}"
+tag_format = "v{version}"
+# 0.x: a breaking change bumps the minor version, not 1.0.0
+major_on_zero = false
+
+[tool.semantic_release.branches.main]
+match = "main"
+
+[tool.semantic_release.remote]
+type = "github"
+token = { env = "GH_TOKEN" }
+
+[tool.semantic_release.commit_parser_options]
+allowed_tags = ["feat", "fix", "perf", "refactor", "docs", "style", "test", "build", "ci", "chore"]
+minor_tags = ["feat"]
+patch_tags = ["fix", "perf", "build"]

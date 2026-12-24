@@ -1,0 +1,6 @@
+# Set default behavior to automatically normalize line endings
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
