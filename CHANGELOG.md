@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - API reference: every `Track`, `Playlist` and `Library` attribute is listed with its type, default and XML
   tag, documented next to its definition, instead of hand-written tables
+- API reference: document iteration over `Track` and `Playlist` attributes (`__iter__`, as used by `dict(track)`)
 
 ## [0.3.0] - 2026-12-24
 
