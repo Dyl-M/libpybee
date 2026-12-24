@@ -10,7 +10,6 @@ import pytest
 
 # Local
 from libpybee import DuplicatePlaylistError, DuplicateTrackError, Library
-from libpybee._library import _url_to_path
 
 
 def _xml(tracks: dict, playlists: list) -> io.BytesIO:
@@ -97,9 +96,11 @@ def test_duplicate_track_id() -> None:
         ("file://localhost/home/me/a.mp3", "/home/me/a.mp3"),
     ],
 )
-def test_url_to_path(url, path) -> None:
+def test_file_location(url, path) -> None:
     """Verify file URLs are decoded into local paths."""
-    assert _url_to_path(url) == path
+    library = Library(_xml({"1": {"Track ID": 1, "Location": url}}, []))
+    assert library.tracks["1"].file_location == path
+    assert library.music_folder == "D:/Music/"
 
 
 # --- Playlists & folders ---
