@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "libpybee"
-version = "0.2.1"
+version = "0.3.0"
 description = "MusicBee Library Parser in Python (based on Liam Kaufman's \"libpytunes\")."
 readme = "README.md"
 license = "MIT"
