@@ -133,7 +133,6 @@ dmypy.json
 
 # Token
 .tokens/
-_token/
 
 # Media
 _media/visuals_hidden
