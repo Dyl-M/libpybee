@@ -17,6 +17,6 @@ def show(folder_id: str, depth: int = 0) -> None:
             show(child_id, depth + 1)
 
 
-for folder_id, folder in folders.items():
-    if folder["parent_id"] is None:
-        show(folder_id)
+for top_id, top in folders.items():
+    if top["parent_id"] is None:
+        show(top_id)
