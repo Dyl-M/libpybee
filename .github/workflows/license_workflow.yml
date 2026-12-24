@@ -1,0 +1,32 @@
+name: Update License & Copyright years
+
+on:
+  workflow_dispatch:
+    inputs:
+      logLevel:
+        description: 'Log level'
+        required: true
+        default: 'warning'
+
+  schedule:
+    - cron: '0 1 1 1 *' # 01:00 AM on January 1
+
+jobs:
+  update-license-year:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.PAT }}
+
+      - name: Update Sphinx copyright year
+        run: |
+          YEAR=$(date +%Y)
+          sed -i "s/copyright = \"[0-9]\\{4\\},/copyright = \"$YEAR,/" _docs/sphinx/conf.py
+
+      - uses: FantasticFiasco/action-update-license-year@v3
+        with:
+          token: ${{ secrets.PAT }}
+          labels: "📖 documentation"

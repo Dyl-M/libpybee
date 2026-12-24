@@ -1,6 +1,6 @@
-name: 🕷️ Issue Report
+name: 🐛 Issue report
 description: Create a report to indicate a problem with `libpybee`
-labels: [bug]
+labels: [🐛 bug]
 body:
 
     -   type: textarea
@@ -11,7 +11,7 @@ body:
             placeholder: |
                 Example:
                     1. Importing `Library` from `libpybee`
-                    2. Calling X function with on Y argument on `Track` object
+                    2. Calling X method with Y argument
                     3. Leading to following error: `<ERROR_CODE>`
         validations:
             required: true
@@ -31,10 +31,40 @@ body:
         id: actual-behavior
         attributes:
             label: Actual behavior
-            description: A clear and concise description of what what actually happens (include Error codes).
+            description: A clear and concise description of what actually happens (include Error codes).
             placeholder: |
                 Example:
                   "This happened instead..."
+        validations:
+            required: true
+
+    -   type: input
+        id: os
+        attributes:
+            label: Operating system
+            description: The OS used.
+            placeholder: |
+                Example: "Windows 11"
+        validations:
+            required: true
+
+    -   type: input
+        id: libpybee-version
+        attributes:
+            label: libpybee version
+            description: The version of `libpybee` you are using.
+            placeholder: |
+                Example: "0.1.0"
+        validations:
+            required: true
+
+    -   type: input
+        id: distribution
+        attributes:
+            label: Package-management system and Python version
+            description: Package manager used for program execution.
+            placeholder: |
+                Example: "PiP, Anaconda, etc. w/ Python 3.x"
         validations:
             required: true
 
@@ -49,7 +79,7 @@ body:
         id: acknowledgements
         attributes:
             label: Acknowledgements
-            description: Read this carefully, the issue will be closes and ignore if you skimmed through this.
+            description: Read this carefully, your issue will be closed and ignored if you skimmed through this.
             options:
                 -   label: I have searched the existing issues and this is a new ticket, **NOT** a duplicate or related to another open issue.
                     required: true

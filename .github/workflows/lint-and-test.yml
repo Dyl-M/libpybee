@@ -1,0 +1,115 @@
+name: Lint & Test
+
+on:
+  # dev only accepts PRs that passed the required checks, so a push to dev would re-test the same code
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main, dev ]
+  schedule:
+    - cron: '0 6 * * 1' # 06:00 AM UTC every Monday: catches breakage from new dependency releases
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint & Format
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Lint workflow YAML
+        run: uvx yamllint -c .github/yamllint.yml .github/workflows/
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --group dev
+
+      - name: Ruff check
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+  type-check:
+    name: Type Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --group dev
+
+      - name: Mypy
+        run: uv run mypy libpybee
+
+  test:
+    name: Tests (Python ${{ matrix.python-version }}, ${{ matrix.resolution }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: [ "3.11", "3.12", "3.13", "3.14" ]
+        resolution: [ highest ]
+        include:
+          # Oldest supported Python with the lowest allowed dependency versions
+          - python-version: "3.11"
+            resolution: lowest-direct
+    env:
+      DEEPSOURCE_DSN: ${{ secrets.DEEPSOURCE_DSN }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --group test --python ${{ matrix.python-version }} --resolution ${{ matrix.resolution }}
+
+      - name: Run tests with coverage
+        run: uv run coverage run -m pytest
+
+      - name: Coverage report
+        run: uv run coverage report
+
+      # Skipped until the DEEPSOURCE_DSN repository secret exists
+      - name: Generate coverage XML
+        if: matrix.python-version == '3.12' && env.DEEPSOURCE_DSN != ''
+        run: uv run coverage xml
+
+      - name: Report coverage to DeepSource
+        if: matrix.python-version == '3.12' && env.DEEPSOURCE_DSN != ''
+        uses: deepsourcelabs/test-coverage-action@master
+        with:
+          key: python
+          coverage-file: coverage.xml
+          dsn: ${{ secrets.DEEPSOURCE_DSN }}
