@@ -11,6 +11,10 @@ on:
   schedule:
     - cron: '0 1 1 1 *' # 01:00 AM on January 1
 
+# Writes go through secrets.PAT: the GITHUB_TOKEN only needs to read
+permissions:
+  contents: read
+
 jobs:
   update-license-year:
     runs-on: ubuntu-latest

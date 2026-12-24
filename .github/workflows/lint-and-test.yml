@@ -10,6 +10,9 @@ on:
     - cron: '0 6 * * 1' # 06:00 AM UTC every Monday: catches breakage from new dependency releases
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
