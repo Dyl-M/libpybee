@@ -33,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Track.compilation` defaults to `False` and `Track.genre` to `[]`
 - **Breaking:** require Python 3.11 or newer
 - Package with `pyproject.toml`, uv and hatchling; the runtime dependency is a compatible range (`unidecode>=1.4,<2`)
-- Release tags are `v`-prefixed from now on (`v0.3.0`)
+- Release tags are `v`-prefixed; earlier tags and releases are renamed `v0.1.0` to `v0.2.1`
 - Register playlist folders before playlists, so a playlist listed before its folder is still attached to it
 - URL-decode `Library.music_folder`; `Library.__str__` shows the library file and the music folder
 - Keep the XML test fixtures in `_tests/fixtures/` and replace the unittest script with a pytest suite
@@ -104,8 +104,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Source code inherited from libpytunes
 
-[Unreleased]: https://github.com/Dyl-M/libpybee/compare/0.2.1...dev
-[0.2.1]: https://github.com/Dyl-M/libpybee/compare/0.2.0...0.2.1
-[0.2.0]: https://github.com/Dyl-M/libpybee/compare/0.1.1...0.2.0
-[0.1.1]: https://github.com/Dyl-M/libpybee/compare/0.1.0...0.1.1
-[0.1.0]: https://github.com/Dyl-M/libpybee/tree/0.1.0
+[Unreleased]: https://github.com/Dyl-M/libpybee/compare/v0.2.1...dev
+[0.2.1]: https://github.com/Dyl-M/libpybee/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/Dyl-M/libpybee/compare/v0.1.1...v0.2.0
+[0.1.1]: https://github.com/Dyl-M/libpybee/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/Dyl-M/libpybee/tree/v0.1.0
