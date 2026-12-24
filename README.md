@@ -39,7 +39,7 @@ for track in library.tracks.values():
     print(track)  # [track.id] track.artist - track.title
 ```
 
-More samples in the [`_examples`](https://github.com/Dyl-M/libpybee/tree/main/_examples) folder and the [documentation](https://dyl-m.github.io/libpybee/examples.html).
+More samples in the [documentation](https://dyl-m.github.io/libpybee/examples.html).
 
 Full documentation ➡️ [dyl-m.github.io/libpybee](https://dyl-m.github.io/libpybee/).
 

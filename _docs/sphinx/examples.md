@@ -1,8 +1,5 @@
 # Examples
 
-Runnable versions of these snippets live in the
-[`_examples`](https://github.com/Dyl-M/libpybee/tree/main/_examples) folder.
-
 ## Display all library tracks
 
 ```python

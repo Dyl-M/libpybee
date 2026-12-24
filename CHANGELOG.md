@@ -9,13 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `Library` accepts a binary file-like object as well as a path (from libpytunes issue #67)
+- `Library` reads the MusicBee XML export from a binary file-like object as well as a path (from libpytunes issue
+  #67)
 - `Track.composer_list` from MusicBee's `Composer1`, `Composer2`, ... tags
 - `Track.loved` (`Love` tag), `Track.start_time` / `Track.stop_time` (`Start` / `End` tags, milliseconds)
 - `Playlist.description` (`Description` tag)
 - Playlist folders record their parent folder in `parent_id` (nested folders)
 - `__version__`, `__all__` and a `py.typed` marker (PEP 561)
-- Sphinx documentation (Furo theme) with an API reference generated from the docstrings
+- Sphinx documentation (Furo theme) with an API reference generated from the docstrings, replacing the mkdocs site
+  and the `_examples` scripts
 
 ### Changed
 
