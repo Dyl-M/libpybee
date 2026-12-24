@@ -23,7 +23,8 @@ def _xml(tracks: dict, playlists: list) -> io.BytesIO:
 # --- Library information ---
 
 
-def test_library_info(lib_01):
+def test_library_info(lib_01) -> None:
+    """Verify the library information and counts of the first fixture."""
     assert lib_01.app_version == "3.5.8698.34385"
     assert lib_01.lib_id == "42295079D79ABAC2"
     assert lib_01.music_folder == "D:/dylmp/Music/MusicBee/"
@@ -33,13 +34,15 @@ def test_library_info(lib_01):
     assert "Number of tracks: 4211" in str(lib_01)
 
 
-def test_two_libraries_in_one_process(lib_01, lib_02):
+def test_two_libraries_in_one_process(lib_01, lib_02) -> None:
+    """Verify two libraries can be loaded in the same process."""
     # Used to raise DuplicateTrackError: IDs were tracked in a process-wide set
     assert len(lib_02.tracks) == 12073
     assert len(lib_01.tracks) == 4211
 
 
-def test_file_like_input():
+def test_file_like_input() -> None:
+    """Verify a library can be loaded from a binary file-like object."""
     library = Library(_xml({"1": {"Track ID": 1, "Name": "Strobe"}}, []))
     assert library.lib_path is None
     assert library.tracks["1"].title == "Strobe"
@@ -48,7 +51,8 @@ def test_file_like_input():
 # --- Tracks ---
 
 
-def test_track_fields(lib_01):
+def test_track_fields(lib_01) -> None:
+    """Verify the fields of a known track, including its local file path."""
     track = next(iter(lib_01.tracks.values()))
     assert track.id == "0001"
     assert (
@@ -59,23 +63,27 @@ def test_track_fields(lib_01):
     assert isinstance(track.bitrate, int)
 
 
-def test_multi_tags(lib_01):
+def test_multi_tags(lib_01) -> None:
+    """Verify multi-valued composers are collected and sorted."""
     multi = [t for t in lib_01.tracks.values() if len(t.composer_list) > 1]
     assert multi
     assert all(t.composer_list == sorted(t.composer_list, key=str.lower) for t in multi)
     assert all(t.artist_list for t in lib_01.tracks.values())
 
 
-def test_start_stop_time(lib_01):
+def test_start_stop_time(lib_01) -> None:
+    """Verify Start / End tags are parsed as integers."""
     track = next(t for t in lib_01.tracks.values() if t.start_time is not None)
     assert (track.start_time, track.stop_time) == (80, 258000)
 
 
-def test_loved(lib_02):
+def test_loved(lib_02) -> None:
+    """Verify the Love tag sets Track.loved."""
     assert sum(t.loved for t in lib_02.tracks.values()) == 75
 
 
-def test_duplicate_track_id():
+def test_duplicate_track_id() -> None:
+    """Verify two tracks with the same ID raise DuplicateTrackError."""
     with pytest.raises(DuplicateTrackError):
         Library(_xml({"1": {"Track ID": 1}, "01": {"Track ID": 1}}, []))
 
@@ -87,19 +95,22 @@ def test_duplicate_track_id():
         ("file://localhost/home/me/a.mp3", "/home/me/a.mp3"),
     ],
 )
-def test_url_to_path(url, path):
+def test_url_to_path(url, path) -> None:
+    """Verify file URLs are decoded into local paths."""
     assert _url_to_path(url) == path
 
 
 # --- Playlists & folders ---
 
 
-def test_playlist_tracks_are_library_tracks(lib_01):
+def test_playlist_tracks_are_library_tracks(lib_01) -> None:
+    """Verify playlist tracks are the library's Track objects."""
     playlist = next(p for p in lib_01.playlists.values() if p.tracks)
     assert all(lib_01.tracks[t.id] is t for t in playlist.tracks)
 
 
-def test_folders(lib_02):
+def test_folders(lib_02) -> None:
+    """Verify playlist folders, their nesting and their playlists."""
     folders = lib_02.playlist_folders
     assert len(folders) == 18
     assert len(lib_02.playlists) == 54
@@ -110,7 +121,8 @@ def test_folders(lib_02):
     assert all(p.folder_id in folders for p in in_folders)
 
 
-def test_playlist_before_its_folder():
+def test_playlist_before_its_folder() -> None:
+    """Verify a playlist listed before its folder is still attached to it."""
     playlists = [
         {"Playlist ID": 2, "Name": "Child", "Parent Persistent ID": "F"},
         {"Playlist ID": 1, "Name": "Folder", "Folder": True, "Playlist Persistent ID": "F"},
@@ -119,6 +131,7 @@ def test_playlist_before_its_folder():
     assert library.playlist_folders["F"]["playlists"] == [library.playlists["2"]]
 
 
-def test_duplicate_playlist_id():
+def test_duplicate_playlist_id() -> None:
+    """Verify two playlists with the same ID raise DuplicatePlaylistError."""
     with pytest.raises(DuplicatePlaylistError):
         Library(_xml({}, [{"Playlist ID": 1}, {"Playlist ID": 1}]))
