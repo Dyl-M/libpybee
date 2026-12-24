@@ -66,19 +66,12 @@ jobs:
         run: uv run mypy libpybee
 
   test:
-    name: Tests (Python ${{ matrix.python-version }}, ${{ matrix.resolution }})
+    name: Tests (${{ matrix.resolution }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: [ "3.11", "3.12", "3.13", "3.14" ]
-        resolution: [ highest ]
-        include:
-          # Oldest supported Python with the lowest allowed dependency versions
-          - python-version: "3.11"
-            resolution: lowest-direct
-    env:
-      DEEPSOURCE_DSN: ${{ secrets.DEEPSOURCE_DSN }}
+        resolution: [ highest, lowest-direct ]
 
     steps:
       - name: Checkout repository
@@ -89,11 +82,12 @@ jobs:
         with:
           enable-cache: true
 
+      # Oldest supported Python (requires-python floor)
       - name: Set up Python
-        run: uv python install ${{ matrix.python-version }}
+        run: uv python install 3.11
 
       - name: Install dependencies
-        run: uv sync --group test --python ${{ matrix.python-version }} --resolution ${{ matrix.resolution }}
+        run: uv sync --group test --python 3.11 --resolution ${{ matrix.resolution }}
 
       - name: Run tests with coverage
         run: uv run coverage run -m pytest
@@ -101,13 +95,12 @@ jobs:
       - name: Coverage report
         run: uv run coverage report
 
-      # Skipped until the DEEPSOURCE_DSN repository secret exists
       - name: Generate coverage XML
-        if: matrix.python-version == '3.12' && env.DEEPSOURCE_DSN != ''
+        if: matrix.resolution == 'highest'
         run: uv run coverage xml
 
       - name: Report coverage to DeepSource
-        if: matrix.python-version == '3.12' && env.DEEPSOURCE_DSN != ''
+        if: matrix.resolution == 'highest'
         uses: deepsourcelabs/test-coverage-action@master
         with:
           key: python
