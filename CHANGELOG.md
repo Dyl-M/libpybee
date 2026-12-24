@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-24
+
 ### Added
 
 - `Library` reads the MusicBee XML export from a binary file-like object as well as a path (from libpytunes issue
@@ -104,7 +106,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Source code inherited from libpytunes
 
-[Unreleased]: https://github.com/Dyl-M/libpybee/compare/v0.2.1...dev
+[Unreleased]: https://github.com/Dyl-M/libpybee/compare/v0.3.0...dev
+[0.3.0]: https://github.com/Dyl-M/libpybee/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/Dyl-M/libpybee/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Dyl-M/libpybee/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Dyl-M/libpybee/compare/v0.1.0...v0.1.1
