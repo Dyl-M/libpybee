@@ -2,15 +2,14 @@
 
 # Standard library
 from collections.abc import Iterator
-from dataclasses import Field, fields
-from typing import Any, ClassVar
+from dataclasses import dataclass, fields
+from typing import Any
 
 
+# A field-less dataclass, so `fields(self)` is valid for type checkers; eq=False keeps identity equality and hashing
+@dataclass(eq=False)
 class _Record:
     """Iteration and dictionary conversion for a dataclass, without recursing into nested objects."""
-
-    # Set by @dataclass on each subclass; declared so type checkers accept `fields(self)`
-    __dataclass_fields__: ClassVar[dict[str, Field[Any]]]
 
     def __iter__(self) -> Iterator[tuple[str, Any]]:
         """Iterate over the attributes as `(name, value)` pairs."""
