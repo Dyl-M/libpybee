@@ -1,18 +1,22 @@
-# -*- coding: utf-8 -*-
-
-"""File Information
-@file_name: folders.py
-@author: Dylan "dyl-m" Monfret
-Display Playlists folders and their content
-"""
+"""Example: Display playlists by (nested) folder."""
 
 import libpybee
 
-MY_LIB = libpybee.Library('../_tests/test_lib_02.xml')
-folders = MY_LIB.playlist_folders
+library = libpybee.Library("../_tests/test_lib_02.xml")
+folders = library.playlist_folders
 
-for _, folder in folders.items():
-    print(f'FOLDER: {folder["folder_name"]}')
 
-    for playlist in folder['playlists']:
-        print(playlist)
+def show(folder_id: str, depth: int = 0) -> None:
+    """Print a folder, its playlists, then its sub-folders."""
+    folder = folders[folder_id]
+    print("  " * depth + f"FOLDER: {folder['folder_name']}")
+    for playlist in folder["playlists"]:
+        print("  " * (depth + 1) + str(playlist))
+    for child_id, child in folders.items():
+        if child["parent_id"] == folder_id:
+            show(child_id, depth + 1)
+
+
+for folder_id, folder in folders.items():
+    if folder["parent_id"] is None:
+        show(folder_id)

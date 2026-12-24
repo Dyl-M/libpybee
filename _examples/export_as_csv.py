@@ -1,21 +1,13 @@
-# -*- coding: utf-8 -*-
+"""Example: Export the tracks of a playlist as a CSV file."""
 
-"""File Information
-@file_name: export_as_csv.py
-@author: Dylan "dyl-m" Monfret
-Example script: Display all library tracks
-"""
+import csv
 
 import libpybee
-import pandas as pd
 
-MY_LIBRARY = libpybee.Library(lib_path="../_tests/test_lib_01.xml")
+library = libpybee.Library("../_tests/test_lib_01.xml")
+playlist = list(library.playlists.values())[1]
 
-# Retrieve first playlist
-pl_1 = list(MY_LIBRARY.playlists.values())[1]
-
-# Keep Track Artist and Title
-tracks = [{'artist': track.artist, 'title': track.title} for track in pl_1.tracks]
-
-# Export with `pandas`
-pd.DataFrame(tracks).to_csv("playlist_0.csv")
+with open("playlist.csv", "w", encoding="utf-8", newline="") as csv_file:
+    writer = csv.writer(csv_file)
+    writer.writerow(["artist", "title"])
+    writer.writerows((track.artist, track.title) for track in playlist.tracks)

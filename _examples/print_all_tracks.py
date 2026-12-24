@@ -1,10 +1,4 @@
-# -*- coding: utf-8 -*-
-
-"""File Information
-@file_name: print_all_tracks.py
-@author: Dylan "dyl-m" Monfret
-Example script: Display all library tracks
-"""
+"""Example: Display all library tracks."""
 
 import libpybee
 
