@@ -17,7 +17,7 @@
 - [ ] Map more MusicBee tags present in real libraries: `Publisher`, `Lyricist`, `Language`, `Volume Adjustment`,
   `Sort Title` / `Sort Artist` / `Sort Album` / `Sort Album Artist`, `Original Artist`, `Original Album`, `Mood`,
   `Conductor`, `Keywords`, `Custom1..N`, `Episode Description`
-- [ ] Publish to conda-forge
+- [ ] Publish to conda-forge once v0.3.0 is on PyPI (`noarch: python` recipe through `conda-forge/staged-recipes`)
 
 ## Not planned
 

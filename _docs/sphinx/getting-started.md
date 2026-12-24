@@ -58,7 +58,8 @@ print(library)
 - `library.playlist_folders` — `{persistent_id: folder}` where each folder is a dict with `folder_name`,
   `folder_alternate_id`, `parent_id` (persistent ID of the parent folder, `None` at the top level) and `playlists`.
 
-`Library` also accepts a binary file-like object, for a library read from an archive or the network:
+`Library` also reads the same MusicBee XML export from a binary file-like object, for a file kept in an archive or
+downloaded in memory (iTunes binary plists are not supported):
 
 ```python
 import io

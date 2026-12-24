@@ -18,7 +18,7 @@ Features
 - **Multi-valued tags** — artists, genres and composers split from MusicBee's ``Artist1``, ``Artist2``, ... tags
 - **Playlists & folders** — :class:`~libpybee.Playlist` objects holding the library's own ``Track`` objects, grouped
   by (nested) playlist folders
-- **Path or stream** — load from a file path or any binary file-like object
+- **Path or stream** — load the MusicBee XML export from a file path or an in-memory binary stream
 - **Typed** — full type hints, ``py.typed`` marker, a single dependency (``unidecode``)
 
 Quick example

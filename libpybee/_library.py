@@ -71,7 +71,7 @@ class Library:
     """A parsed MusicBee library.
 
     Args:
-        lib_path: Path to the "iTunes" XML file exported by MusicBee, or a binary file-like object holding it.
+        lib_path: Path to the "iTunes" XML file exported by MusicBee, or a binary file-like object holding that XML.
 
     Raises:
         DuplicateTrackError: Two tracks share the same ID.
