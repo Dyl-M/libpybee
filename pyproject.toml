@@ -59,7 +59,7 @@ docs = [
 
 [tool.hatch.build.targets.sdist]
 # The XML fixtures weigh ~26 MB: keep them out of the source distribution
-exclude = ["_tests/*.xml", "_media", "_docs", ".github"]
+exclude = ["_tests/fixtures", "_media", "_docs", ".github"]
 
 # --- Ruff ---
 
@@ -93,7 +93,6 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "_tests/**" = ["ANN", "S101"]
-"_examples/**" = ["T20"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

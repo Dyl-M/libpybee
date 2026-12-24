@@ -9,7 +9,7 @@ import pytest
 # Local
 from libpybee import Library
 
-FIXTURES = Path(__file__).parent
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 @pytest.fixture(scope="session")
