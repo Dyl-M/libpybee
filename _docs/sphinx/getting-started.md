@@ -1,0 +1,81 @@
+# Getting Started
+
+## MusicBee settings
+
+libpybee reads the XML file MusicBee writes for iTunes compatibility. Enable it in `Edit` > `Edit Preferences` >
+`Library`:
+
+![MusicBee preferences: export the library as an iTunes XML file](../../_media/MB_Preferences_Screenshot.jpg)
+
+- The file is written next to your library's `.mbl` file.
+- Tag names in this file follow MusicBee's display language: set it to English (`Edit` > `Edit Preferences` >
+  `General`, "English (US)" recommended). Other languages are not supported.
+- libpybee only reads the file, but back it up before experimenting anyway.
+
+## Installation
+
+Requires Python 3.11 or newer.
+
+With uv (recommended):
+
+```bash
+uv add libpybee
+```
+
+With pip:
+
+```bash
+pip install libpybee
+```
+
+## First steps
+
+```python
+import libpybee
+
+library = libpybee.Library("iTunes Music Library.xml")
+print(library)
+```
+
+```text
+- MusicBee Library Information -
+* MusicBee Version: 3.5.8698.34385
+* Library ID: 42295079D79ABAC2
+* Library file: iTunes Music Library.xml
+* Music folder: D:/Music/MusicBee/
+* Major Version: 1
+* Minor Version: 1
+* Number of tracks: 4211
+* Number of playlists: 20
+* Number of playlist folders: 0
+```
+
+`Library` parses everything on construction:
+
+- `library.tracks` — `{track_id: Track}`. Keys are the XML `Track ID` zero-padded to the number of digits of the
+  track count (`"0001"` in a library of 4211 tracks).
+- `library.playlists` — `{playlist_id: Playlist}`. A playlist's `tracks` are the same objects as in `library.tracks`.
+- `library.playlist_folders` — `{persistent_id: folder}` where each folder is a dict with `folder_name`,
+  `folder_alternate_id`, `parent_id` (persistent ID of the parent folder, `None` at the top level) and `playlists`.
+
+`Library` also reads the same MusicBee XML export from a binary file-like object, for a file kept in an archive or
+downloaded in memory (iTunes binary plists are not supported):
+
+```python
+import io
+import zipfile
+
+import libpybee
+
+with zipfile.ZipFile("backup.zip") as archive:
+    library = libpybee.Library(io.BytesIO(archive.read("iTunes Music Library.xml")))
+```
+
+## Value types
+
+Values keep the type MusicBee writes in the XML. Most are plain `int`, `str`, `bool` or `datetime`, but:
+
+- `year` is an `int` (`2015`) or, when MusicBee stores a full date, a free-form string (`"21/05/2013"`,
+  `"2022.12.31"`). libpybee does not guess the format.
+- `release_date` (XML `Original Year`) and `episode_date` are strings.
+- `rating` and `album_rating` are integers from 0 to 100 (MusicBee stores half-stars as steps of 10).

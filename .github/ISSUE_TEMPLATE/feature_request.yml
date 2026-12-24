@@ -1,6 +1,6 @@
-name: 💡 Feature Request
+name: 💡 Feature request
 description: Suggest a feature to improve `libpybee`
-labels: [enhancement]
+labels: [💡 feature-request]
 body:
 
     -   type: textarea
@@ -15,6 +15,17 @@ body:
             required: true
 
     -   type: textarea
+        id: use-case
+        attributes:
+            label: Use case
+            description: Describe the problem or use case that motivates this feature.
+            placeholder: |
+                Example:
+                  "I'm trying to do X but currently there's no way to..."
+        validations:
+            required: true
+
+    -   type: textarea
         id: other-details
         attributes:
             label: Other details
@@ -25,7 +36,7 @@ body:
         id: acknowledgements
         attributes:
             label: Acknowledgements
-            description: Read this carefully, the issue will be closes and ignore if you skimmed through this.
+            description: Read this carefully, your issue will be closed and ignored if you skimmed through this.
             options:
                 -   label: I have searched the existing issues and this is a new ticket, **NOT** a duplicate or related to another open issue.
                     required: true
