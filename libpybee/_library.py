@@ -211,5 +211,5 @@ class Library:
             )
             self.playlists[p_id] = playlist
 
-            if playlist.folder_id in self.playlist_folders:
+            if playlist.folder_id is not None and playlist.folder_id in self.playlist_folders:
                 self.playlist_folders[playlist.folder_id]["playlists"].append(playlist)
