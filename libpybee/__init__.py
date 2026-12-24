@@ -4,7 +4,7 @@ from libpybee._library import Library
 from libpybee._playlist import DuplicatePlaylistError, Playlist
 from libpybee._track import DuplicateTrackError, Track
 
-__version__ = "0.2.1"
+__version__ = "0.3.0"
 __author__ = 'Dylan "dyl-m" Monfret'
 
 __all__ = [
