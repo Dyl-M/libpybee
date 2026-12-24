@@ -132,7 +132,8 @@ dmypy.json
 .idea/
 
 # Token
-_token
+.tokens/
+_token/
 
 # Media
 _media/visuals_hidden
