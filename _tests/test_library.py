@@ -53,7 +53,8 @@ def test_file_like_input() -> None:
 
 def test_track_fields(lib_01) -> None:
     """Verify the fields of a known track, including its local file path."""
-    track = next(iter(lib_01.tracks.values()))
+    track = next(iter(lib_01.tracks.values()), None)
+    assert track is not None
     assert track.id == "0001"
     assert (
         track.file_location
@@ -73,7 +74,8 @@ def test_multi_tags(lib_01) -> None:
 
 def test_start_stop_time(lib_01) -> None:
     """Verify Start / End tags are parsed as integers."""
-    track = next(t for t in lib_01.tracks.values() if t.start_time is not None)
+    track = next((t for t in lib_01.tracks.values() if t.start_time is not None), None)
+    assert track is not None
     assert (track.start_time, track.stop_time) == (80, 258000)
 
 
@@ -105,7 +107,8 @@ def test_url_to_path(url, path) -> None:
 
 def test_playlist_tracks_are_library_tracks(lib_01) -> None:
     """Verify playlist tracks are the library's Track objects."""
-    playlist = next(p for p in lib_01.playlists.values() if p.tracks)
+    playlist = next((p for p in lib_01.playlists.values() if p.tracks), None)
+    assert playlist is not None
     assert all(lib_01.tracks[t.id] is t for t in playlist.tracks)
 
 
