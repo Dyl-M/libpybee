@@ -1,81 +1,117 @@
 """Define the `Track` object, one MusicBee library track."""
 
 # Standard library
-from collections.abc import Iterator
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 import datetime as dt
-from typing import Any
+
+# Local
+from libpybee._record import _Record
 
 
 @dataclass(eq=False)
-class Track:
-    """A MusicBee track. Every attribute but `id` defaults to an empty value.
+class Track(_Record):
+    """A MusicBee track, built by :class:`~libpybee.Library` from its XML tags.
 
-    Args:
-        id: Track ID, as the zero-padded `Track ID` XML tag when built by `Library`.
+    Every attribute but ``id`` defaults to an empty value (``None``, ``[]``, ``False`` or ``0``). Flags are ``True``
+    when their XML tag is present.
     """
 
+    #: Track ID (``Track ID``), zero-padded to the number of digits of the track count.
     id: str
 
     # --- Base ---
+    #: Track title (``Name``).
     title: str | None = None
+    #: Displayed artist (``Artist``).
     artist: str | None = None
 
     # --- Optional ---
+    #: Album title (``Album``).
     album: str | None = None
+    #: Album artist (``Album Artist``).
     album_artist: str | None = None
+    #: Album rating from 0 to 100 (``Album Rating``).
     album_rating: int | None = None
+    #: Every artist of the track, main, guests and remixers (``Artist1``, ``Artist2``, ... or ``Artist``), sorted.
     artist_list: list[str] = field(default_factory=list)
+    #: Bitrate in kbit/s (``Bit Rate``).
     bitrate: int | None = None
+    #: Tempo in beats per minute (``BPM``).
     bpm: int | None = None
+    #: Comments (``Comments``).
     comments: str | None = None
+    #: Part of a compilation (``Compilation`` tag present).
     compilation: bool = False
+    #: Composer (``Composer``).
     composer: str | None = None
+    #: Every composer (``Composer1``, ``Composer2``, ... or ``Composer``), sorted.
     composer_list: list[str] = field(default_factory=list)
+    #: Date the track was added to the library (``Date Added``).
     date_added: dt.datetime | None = None
+    #: Date the track was last modified (``Date Modified``).
     date_modified: dt.datetime | None = None
+    #: Number of discs of the album (``Disc Count``).
     disc_count: int | None = None
+    #: Disc number in the album (``Disc Number``).
     disc_number: int | None = None
+    #: Encoder (``Encoder``).
     encoder: str | None = None
+    #: Episode date, for podcasts (``Episode Date``).
     episode_date: str | None = None
+    #: Local path of the file (``Location``, decoded to ``D:/Music/...``).
     file_location: str | None = None
+    #: Genres (``Genre1``, ``Genre2``, ... or ``Genre``), sorted.
     genre: list[str] = field(default_factory=list)
+    #: Groupings (``Grouping`` split on ``"; "``).
     grouping: list[str] | None = None
+    #: File kind (``Kind``).
     kind: str | None = None
+    #: Last play date (``Play Date UTC``).
     last_played: dt.datetime | None = None
+    #: Duration in milliseconds (``Total Time``).
     length: int | None = None
+    #: Loved track (``Love`` tag present).
     loved: bool = False
+    #: Number of movements (``Movement Count``).
     movement_count: int | None = None
+    #: Movement name (``Movement Name``).
     movement_name: str | None = None
+    #: Movement number (``Movement Number``).
     movement_number: int | None = None
+    #: Number of plays (``Play Count``).
     play_count: int = 0
+    #: Persistent ID, stable across library exports (``Persistent ID``).
     persistent_id: str | None = None
+    #: Rating from 0 to 100 (``Rating``).
     rating: int | None = None
+    #: Original release date, as written by MusicBee (``Original Year``).
     release_date: str | None = None
+    #: Sample rate in Hz (``Sample Rate``).
     sample_rate: int | None = None
+    #: File size in bytes (``Size``).
     size: int | None = None
+    #: Number of skips (``Skip Count``).
     skip_count: int = 0
+    #: Last skip date (``Skip Date``).
     skip_date: dt.datetime | None = None
+    #: Playback start offset in milliseconds (``Start``).
     start_time: int | None = None
+    #: Playback stop offset in milliseconds (``End``).
     stop_time: int | None = None
+    #: Number of tracks of the album (``Track Count``).
     track_count: int | None = None
+    #: Track number in the album (``Track Number``).
     track_number: int | None = None
+    #: Track type (``Track Type``).
     track_type: str | None = None
+    #: Classical work (``Work``).
     work: str | None = None
+    #: Release year (``Year``), an ``int`` or a free-form string when MusicBee stores a full date.
     year: int | str | None = None
-
-    def __iter__(self) -> Iterator[tuple[str, Any]]:
-        """Iterate over the attributes as `(name, value)` pairs."""
-        for f in fields(self):
-            yield f.name, getattr(self, f.name)
 
     def __str__(self) -> str:
         """Format the track as `[ID] Artist - Title`."""
         return f"[{self.id}] {self.artist} - {self.title}"
-
-    def to_dict(self) -> dict[str, Any]:
-        """Return the track as a dictionary."""
-        return dict(self)
 
 
 class DuplicateTrackError(Exception):

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- API reference: every `Track`, `Playlist` and `Library` attribute is listed with its type, default and XML
+  tag, documented next to its definition, instead of hand-written tables
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

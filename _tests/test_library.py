@@ -83,6 +83,12 @@ def test_loved(lib_02) -> None:
     assert sum(t.loved for t in lib_02.tracks.values()) == 75
 
 
+def test_counts_default_to_zero() -> None:
+    """Verify play and skip counts default to 0 when MusicBee writes no tag."""
+    track = Library(_xml({"1": {"Track ID": 1}}, [])).tracks["1"]
+    assert (track.play_count, track.skip_count) == (0, 0)
+
+
 def test_duplicate_track_id() -> None:
     """Verify two tracks with the same ID raise DuplicateTrackError."""
     with pytest.raises(DuplicateTrackError):
@@ -133,6 +139,13 @@ def test_playlist_before_its_folder() -> None:
     ]
     library = Library(_xml({}, playlists))
     assert library.playlist_folders["F"]["playlists"] == [library.playlists["2"]]
+
+
+def test_playlist_with_missing_folder() -> None:
+    """Verify a playlist whose parent folder is absent loads without being attached to any folder."""
+    library = Library(_xml({}, [{"Playlist ID": 1, "Name": "Orphan", "Parent Persistent ID": "MISSING"}]))
+    assert library.playlists["1"].folder_id == "MISSING"
+    assert library.playlist_folders == {}
 
 
 def test_duplicate_playlist_id() -> None:

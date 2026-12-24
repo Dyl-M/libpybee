@@ -81,6 +81,7 @@ class Library:
     def __init__(self, lib_path: str | os.PathLike[str] | IO[bytes]) -> None:
         """Read the XML file and build every `Track`, `Playlist` and playlist folder."""
         if isinstance(lib_path, (str, os.PathLike)):
+            #: The ``lib_path`` argument, ``None`` when the library was read from a file-like object.
             self.lib_path: str | os.PathLike[str] | None = lib_path
             with open(lib_path, "rb") as lib_file:
                 mbl = plistlib.load(lib_file)
@@ -89,17 +90,27 @@ class Library:
             mbl = plistlib.load(lib_path)
 
         # --- Library information ---
+        #: Format version written by MusicBee (``Major Version``).
         self.major_version: int | None = mbl.get("Major Version")
+        #: Format version written by MusicBee (``Minor Version``).
         self.minor_version: int | None = mbl.get("Minor Version")
+        #: MusicBee version (``Application Version``).
         self.app_version: str | None = mbl.get("Application Version")
+        #: Music folder as a local path (``Music Folder``, decoded to ``D:/Music/MusicBee/``).
         self.music_folder: str = _url_to_path(mbl.get("Music Folder", ""))
+        #: Library identifier (``Library Persistent ID``).
         self.lib_id: str | None = mbl.get("Library Persistent ID")
 
         # --- Tracks & playlists ---
         tracks_raw: dict[str, dict[str, Any]] = mbl.get("Tracks", {})
         self._id_width = len(str(len(tracks_raw)))
+        #: Every :class:`~libpybee.Track`, keyed by zero-padded ``Track ID``.
         self.tracks: dict[str, Track] = {}
+        #: Every :class:`~libpybee.Playlist` (folders excluded), keyed by ``Playlist ID``.
         self.playlists: dict[str, Playlist] = {}
+        #: Every playlist folder, keyed by ``Playlist Persistent ID``, as a dict with ``folder_name``,
+        #: ``folder_alternate_id`` (``Playlist ID``), ``parent_id`` (parent folder's persistent ID, ``None`` at the
+        #: top level) and ``playlists`` (list of :class:`~libpybee.Playlist`).
         self.playlist_folders: dict[str, dict[str, Any]] = {}
         self._load_tracks(tracks_raw)
         self._load_playlists(mbl.get("Playlists", []))
