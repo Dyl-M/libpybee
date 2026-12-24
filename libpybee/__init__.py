@@ -1,11 +1,18 @@
-# -*- coding: utf-8 -*-
+"""libpybee: a MusicBee library parser (based on Liam Kaufman's "libpytunes")."""
 
-"""File Information
-@file_name: __init__.py
-@author: Dylan "dyl-m" Monfret
-Initialization for `libpybee` package.
-"""
+from libpybee._library import Library
+from libpybee._playlist import DuplicatePlaylistError, Playlist
+from libpybee._track import DuplicateTrackError, Track
 
-from libpybee.Library import Library
-from libpybee.Track import Track, DuplicateTrackError
-from libpybee.Playlist import Playlist, DuplicatePlaylistError
+__version__ = "0.2.1"
+__author__ = 'Dylan "dyl-m" Monfret'
+
+__all__ = [
+    # Core
+    "Library",
+    "Playlist",
+    "Track",
+    # Exceptions
+    "DuplicatePlaylistError",
+    "DuplicateTrackError",
+]
