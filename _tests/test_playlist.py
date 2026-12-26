@@ -1,7 +1,7 @@
 """Tests for `libpybee._playlist`."""
 
 # Local
-from libpybee import Playlist, Track
+from libpybee import Playlist, PlaylistFolder, Track
 
 
 def test_defaults_and_str() -> None:
@@ -31,3 +31,25 @@ def test_mutable_defaults_are_not_shared() -> None:
     a, b = Playlist(id="1"), Playlist(id="2")
     a.tracks.append(Track(id="1"))
     assert b.tracks == []
+
+
+def test_folder_repr_and_equality_with_cycles() -> None:
+    """Verify linked folders and playlists keep repr() short and compare by identity, despite their cycles."""
+    parent = PlaylistFolder(id="1", name="Parent", persistent_id="P")
+    child = PlaylistFolder(id="2", name="Child", parent_id="P", parent=parent, persistent_id="C")
+    playlist = Playlist(id="3", folder_id="C", folder=child)
+    parent.folders.append(child)
+    child.playlists.append(playlist)
+    assert repr(child) == "PlaylistFolder(id='2', name='Child', parent_id='P', persistent_id='C')"
+    assert "folder=" not in repr(playlist)
+    assert child == parent.folders[0]
+    assert child != PlaylistFolder(id="2", name="Child", parent_id="P", persistent_id="C")
+    assert child.to_dict()["playlists"] == [playlist]
+
+
+def test_folder_mutable_defaults_are_not_shared() -> None:
+    """Verify the folders and playlists list defaults are not shared between folders."""
+    a, b = PlaylistFolder(id="1"), PlaylistFolder(id="2")
+    a.folders.append(b)
+    a.playlists.append(Playlist(id="1"))
+    assert (b.folders, b.playlists, b.parent) == ([], [], None)

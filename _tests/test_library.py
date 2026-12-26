@@ -211,28 +211,51 @@ def test_folders(lib_02) -> None:
     folders = lib_02.playlist_folders
     assert len(folders) == 18
     assert len(lib_02.playlists) == 54
-    nested = [f for f in folders.values() if f["parent_id"]]
-    assert len(nested) == 12
-    assert all(f["parent_id"] in folders for f in nested)
-    in_folders = [p for f in folders.values() for p in f["playlists"]]
-    assert all(p.folder_id in folders for p in in_folders)
+    assert len([f for f in folders.values() if f.parent_id]) == 12
+    children = [(f, child) for f in folders.values() for child in f.folders]
+    assert len(children) == 12
+    assert all(child.parent is f and child.parent_id == f.persistent_id for f, child in children)
+    in_folders = [(f, p) for f in folders.values() for p in f.playlists]
+    assert in_folders
+    assert all(p.folder is f and p.folder_id == f.persistent_id for f, p in in_folders)
+    assert all(p.folder is None for p in lib_02.playlists.values() if p.folder_id is None)
 
 
 def test_playlist_before_its_folder() -> None:
-    """Verify a playlist listed before its folder is still attached to it."""
+    """Verify a playlist and a folder listed before their parent folder are still attached to it."""
     playlists = [
-        {"Playlist ID": 2, "Name": "Child", "Parent Persistent ID": "F"},
+        {"Playlist ID": 3, "Name": "Child", "Parent Persistent ID": "F"},
+        {"Playlist ID": 2, "Name": "Sub", "Folder": True, "Playlist Persistent ID": "S", "Parent Persistent ID": "F"},
         {"Playlist ID": 1, "Name": "Folder", "Folder": True, "Playlist Persistent ID": "F"},
     ]
     library = Library(_xml({}, playlists))
-    assert library.playlist_folders["F"]["playlists"] == [library.playlists["2"]]
+    folder, sub = library.playlist_folders["F"], library.playlist_folders["S"]
+    assert (folder.id, folder.name, folder.persistent_id, folder.parent_id) == ("1", "Folder", "F", None)
+    assert folder.playlists == [library.playlists["3"]]
+    assert library.playlists["3"].folder is folder
+    assert folder.folders == [sub]
+    assert sub.parent is folder
+    assert folder.parent is None
 
 
 def test_playlist_with_missing_folder() -> None:
-    """Verify a playlist whose parent folder is absent loads without being attached to any folder."""
-    library = Library(_xml({}, [{"Playlist ID": 1, "Name": "Orphan", "Parent Persistent ID": "MISSING"}]))
+    """Verify a playlist or folder whose parent folder is absent loads without being attached to any folder."""
+    playlists = [
+        {"Playlist ID": 1, "Name": "Orphan", "Parent Persistent ID": "MISSING"},
+        {"Playlist ID": 2, "Folder": True, "Playlist Persistent ID": "F", "Parent Persistent ID": "MISSING"},
+    ]
+    library = Library(_xml({}, playlists))
     assert library.playlists["1"].folder_id == "MISSING"
-    assert library.playlist_folders == {}
+    assert library.playlists["1"].folder is None
+    assert library.playlist_folders["F"].parent_id == "MISSING"
+    assert library.playlist_folders["F"].parent is None
+
+
+def test_duplicate_folder() -> None:
+    """Verify two folders sharing a persistent ID raise DuplicatePlaylistError."""
+    folder = {"Folder": True, "Playlist Persistent ID": "F"}
+    with pytest.raises(DuplicatePlaylistError, match="Playlist folder F already exists"):
+        Library(_xml({}, [{"Playlist ID": 1, **folder}, {"Playlist ID": 2, **folder}]))
 
 
 def test_missing_playlist_track() -> None:
