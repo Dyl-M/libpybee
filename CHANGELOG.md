@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - The `unidecode` dependency: libpybee has no runtime dependency
+- **Breaking:** `Playlist.all_items`: MusicBee writes `All Items` as `True` on every playlist and folder
 
 ### Fixed
 
