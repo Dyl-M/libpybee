@@ -106,6 +106,34 @@ def test_loved(lib_02) -> None:
     assert sum(t.loved for t in lib_02.tracks.values()) == 75
 
 
+@pytest.mark.parametrize(
+    ("tags", "flags"), [({"Love": "L"}, (True, False)), ({"Love": "B"}, (False, True)), ({}, (False, False))]
+)
+def test_love_and_ban(tags, flags) -> None:
+    """Verify the Love tag tells loved ("L") from banned ("B") tracks."""
+    track = Library(_xml({"1": {"Track ID": 1, **tags}}, [])).tracks["1"]
+    assert (track.loved, track.banned) == flags
+
+
+@pytest.mark.parametrize(
+    ("raw", "value"),
+    [(b"A1", "A1"), (b"1-12", "1-12"), (b"CD", "CD"), (b"128.000000", "128.000000"), (b"7", 7), (b"-3", -3)],
+)
+def test_free_text_integer(raw, value) -> None:
+    """Verify an <integer> holding text typed in MusicBee loads as that text, while whole numbers stay int."""
+    xml = _xml({"1": {"Track ID": 1, "Track Number": 99}}, []).getvalue()
+    xml = xml.replace(b"<integer>99</integer>", b"<integer>" + raw + b"</integer>")
+    assert Library(io.BytesIO(xml)).tracks["1"].track_number == value
+
+
+@pytest.mark.parametrize(("raw", "value"), [(b"179.000000", 179), (b"128.5", 128.5), (b"128", 128), (b"fast", None)])
+def test_bpm_is_numeric(raw, value) -> None:
+    """Verify a decimal BPM becomes a number (int when whole), and non-numeric text becomes None."""
+    xml = _xml({"1": {"Track ID": 1, "BPM": 99}}, []).getvalue()
+    bpm = Library(io.BytesIO(xml.replace(b"<integer>99</integer>", b"<integer>" + raw + b"</integer>"))).tracks["1"].bpm
+    assert (bpm, type(bpm)) == (value, type(value))
+
+
 def test_counts_default_to_zero() -> None:
     """Verify play and skip counts default to 0 when MusicBee writes no tag."""
     track = Library(_xml({"1": {"Track ID": 1}}, [])).tracks["1"]
@@ -123,6 +151,7 @@ def test_duplicate_track_id() -> None:
     [
         ("file://localhost/D:/My%20Music/a.mp3", "D:/My Music/a.mp3"),
         ("file://localhost/home/me/a.mp3", "/home/me/a.mp3"),
+        ("http://radio.example/live%20mix", "http://radio.example/live%20mix"),
     ],
 )
 def test_file_location(url, path) -> None:

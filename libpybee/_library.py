@@ -14,6 +14,8 @@ from libpybee._track import DuplicateTrackError, MissingTrackError, Track
 # === Constants ===
 
 _DRIVE_PATH = re.compile(r"^/[A-Za-z]:")
+# MusicBee writes free-text tags (`A1`, `CD`, `128.000000`) inside <integer>, which plistlib rejects
+_NON_INT = re.compile(rb"<integer>(?!-?\d+</integer>)([^<]*)</integer>")
 
 
 # === Helpers ===
@@ -26,9 +28,13 @@ def _url_to_path(url: str) -> str:
         url: URL as written by MusicBee (percent-encoded).
 
     Returns:
-        The decoded path, without the leading `/` before a Windows drive letter (`D:/Music/...`).
+        The decoded path, without the leading `/` before a Windows drive letter (`D:/Music/...`). Any other URL
+        (a radio stream's `http://...`) is returned unchanged.
     """
-    path = u_parse.unquote(u_parse.urlparse(url).path)
+    parsed = u_parse.urlparse(url)
+    if parsed.scheme != "file":
+        return url
+    path = u_parse.unquote(parsed.path)
     return path[1:] if _DRIVE_PATH.match(path) else path
 
 
@@ -51,6 +57,17 @@ def _multi_tag(attributes: dict[str, Any], name: str) -> tuple[str, ...]:
         values.append(attributes[f"{name}{idx}"])
         idx += 1
     return tuple(dict.fromkeys(values))
+
+
+def _number(value: int | str | None) -> int | float | None:
+    """Turn a BPM written as decimal text (`"179.000000"`) into a number, an `int` when whole; `None` for other text."""
+    if not isinstance(value, str):
+        return value
+    try:
+        number = float(value)
+    except ValueError:
+        return None
+    return int(number) if number.is_integer() else number
 
 
 def _int_or_none(value: str | None) -> int | None:
@@ -79,10 +96,11 @@ class Library:
             #: The ``lib_path`` argument, ``None`` when the library was read from a file-like object.
             self.lib_path: str | os.PathLike[str] | None = lib_path
             with open(lib_path, "rb") as lib_file:
-                mbl = plistlib.load(lib_file)
+                data = lib_file.read()
         else:
             self.lib_path = None
-            mbl = plistlib.load(lib_path)
+            data = lib_path.read()
+        mbl = plistlib.loads(_NON_INT.sub(rb"<string>\1</string>", data))
 
         # --- Library information ---
         #: Format version written by MusicBee (``Major Version``).
@@ -148,7 +166,7 @@ class Library:
                 album_rating=get("Album Rating"),
                 artist_list=_multi_tag(attributes, "Artist"),
                 bitrate=get("Bit Rate"),
-                bpm=get("BPM"),
+                bpm=_number(get("BPM")),
                 comments=get("Comments"),
                 compilation="Compilation" in attributes,
                 composer=get("Composer"),
@@ -165,7 +183,8 @@ class Library:
                 kind=get("Kind"),
                 last_played=get("Play Date UTC"),
                 length=get("Total Time"),
-                loved="Love" in attributes,
+                loved=get("Love") == "L",
+                banned=get("Love") == "B",
                 movement_count=get("Movement Count"),
                 movement_name=get("Movement Name"),
                 movement_number=get("Movement Number"),

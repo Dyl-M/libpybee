@@ -13,8 +13,10 @@ class Track(_Record):
     """A MusicBee track, built by :class:`~libpybee.Library` from its XML tags.
 
     Every attribute but ``id`` defaults to an empty value (``None``, ``()``, ``False`` or ``0``). Flags are ``True``
-    when their XML tag is present. Multi-valued tags are tuples in MusicBee's order, without repeats: compare them with
-    a tuple (``track.genre == ("House",)``), as a list never equals a tuple.
+    when their XML tag is present (``Love`` holds ``"L"`` or ``"B"``, for loved or banned). Numeric tags typed in
+    MusicBee (track, disc and movement numbers and counts) are ``int``, or the text itself when it isn't a whole number
+    (``"A1"``). Multi-valued tags are tuples in MusicBee's order, without repeats: compare them with a tuple
+    (``track.genre == ("House",)``), as a list never equals a tuple.
     """
 
     #: Track ID (``Track ID``), zero-padded to the number of digits of the track count.
@@ -35,10 +37,12 @@ class Track(_Record):
     album_rating: int | None = None
     #: Every artist of the track, main, guests and remixers (``Artist1``, ``Artist2``, ... or ``Artist``), in order.
     artist_list: tuple[str, ...] = ()
+    #: Banned track (``Love`` is ``"B"``).
+    banned: bool = False
     #: Bitrate in kbit/s (``Bit Rate``).
     bitrate: int | None = None
-    #: Tempo in beats per minute (``BPM``).
-    bpm: int | None = None
+    #: Tempo in beats per minute (``BPM``): ``int``, ``float`` for a fractional tempo, ``None`` for non-numeric text.
+    bpm: int | float | None = None
     #: Comments (``Comments``).
     comments: str | None = None
     #: Part of a compilation (``Compilation`` tag present).
@@ -52,14 +56,14 @@ class Track(_Record):
     #: Date the track was last modified (``Date Modified``).
     date_modified: dt.datetime | None = None
     #: Number of discs of the album (``Disc Count``).
-    disc_count: int | None = None
-    #: Disc number in the album (``Disc Number``).
-    disc_number: int | None = None
+    disc_count: int | str | None = None
+    #: Disc number in the album (``Disc Number``), a string when not a number (``"CD"``).
+    disc_number: int | str | None = None
     #: Encoder (``Encoder``).
     encoder: str | None = None
     #: Episode date, for podcasts (``Episode Date``).
     episode_date: str | None = None
-    #: Local path of the file (``Location``, decoded to ``D:/Music/...``).
+    #: Local path of the file (``Location``, decoded to ``D:/Music/...``), or a stream's URL as is.
     file_location: str | None = None
     #: Genres (``Genre1``, ``Genre2``, ... or ``Genre``), in order.
     genre: tuple[str, ...] = ()
@@ -71,14 +75,14 @@ class Track(_Record):
     last_played: dt.datetime | None = None
     #: Duration in milliseconds (``Total Time``).
     length: int | None = None
-    #: Loved track (``Love`` tag present).
+    #: Loved track (``Love`` is ``"L"``).
     loved: bool = False
     #: Number of movements (``Movement Count``).
-    movement_count: int | None = None
+    movement_count: int | str | None = None
     #: Movement name (``Movement Name``).
     movement_name: str | None = None
     #: Movement number (``Movement Number``).
-    movement_number: int | None = None
+    movement_number: int | str | None = None
     #: Number of plays (``Play Count``).
     play_count: int = 0
     #: Persistent ID, stable across library exports (``Persistent ID``).
@@ -100,9 +104,9 @@ class Track(_Record):
     #: Playback stop offset in milliseconds (``End``).
     stop_time: int | None = None
     #: Number of tracks of the album (``Track Count``).
-    track_count: int | None = None
-    #: Track number in the album (``Track Number``).
-    track_number: int | None = None
+    track_count: int | str | None = None
+    #: Track number in the album (``Track Number``), a string when not a number (``"A1"``, ``"1-12"``).
+    track_number: int | str | None = None
     #: Track type (``Track Type``).
     track_type: str | None = None
     #: Classical work (``Work``).
