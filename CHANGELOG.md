@@ -7,11 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `MissingTrackError` (a `KeyError`) when a playlist references a track absent from the library, naming the playlist
+  and the track ID
+
 ### Changed
+
+- **Breaking:** `Track.artist_list`, `genre`, `composer_list` and `grouping` are tuples in MusicBee's order, repeats
+  dropped, instead of sorted lists; `grouping` defaults to `()` instead of `None`. A list never equals a tuple:
+  compare with `("House",)`, not `["House"]`
+- `repr()` of a `Playlist` leaves out its tracks
 
 - API reference: every `Track`, `Playlist` and `Library` attribute is listed with its type, default and XML
   tag, documented next to its definition, instead of hand-written tables
 - API reference: document iteration over `Track` and `Playlist` attributes (`__iter__`, as used by `dict(track)`)
+
+### Removed
+
+- The `unidecode` dependency: libpybee has no runtime dependency
 
 ## [0.3.0] - 2026-12-24
 

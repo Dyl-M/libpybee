@@ -8,16 +8,10 @@ def test_defaults() -> None:
     """Verify a bare Track has empty defaults."""
     track = Track(id="X001")
     assert str(track) == "[X001] None - None"
-    assert track.artist_list == []
+    assert track.artist_list == ()
+    assert track.grouping == ()
     assert track.play_count == 0
     assert track.loved is False
-
-
-def test_mutable_defaults_are_not_shared() -> None:
-    """Verify list defaults are not shared between tracks."""
-    a, b = Track(id="1"), Track(id="2")
-    a.artist_list.append("deadmau5")
-    assert b.artist_list == []
 
 
 def test_same_id_allowed_outside_a_library() -> None:

@@ -9,7 +9,7 @@ import plistlib
 import pytest
 
 # Local
-from libpybee import DuplicatePlaylistError, DuplicateTrackError, Library
+from libpybee import DuplicatePlaylistError, DuplicateTrackError, Library, MissingTrackError
 
 
 def _xml(tracks: dict, playlists: list) -> io.BytesIO:
@@ -64,11 +64,34 @@ def test_track_fields(lib_01) -> None:
 
 
 def test_multi_tags(lib_01) -> None:
-    """Verify multi-valued composers are collected and sorted."""
+    """Verify multi-valued tags are tuples, every track having at least one artist."""
     multi = [t for t in lib_01.tracks.values() if len(t.composer_list) > 1]
     assert multi
-    assert all(t.composer_list == sorted(t.composer_list, key=str.lower) for t in multi)
+    assert all(isinstance(t.composer_list, tuple) for t in multi)
     assert all(t.artist_list for t in lib_01.tracks.values())
+
+
+@pytest.mark.parametrize(
+    ("tags", "expected"),
+    [
+        (
+            {"Artist1": "Zedd", "Artist2": "Alessia Cara", "Artist3": "Zedd", "Artist": "Zedd & Alessia Cara"},
+            ("Zedd", "Alessia Cara"),
+        ),
+        ({"Artist1": "Zedd", "Artist3": "Ignored"}, ("Zedd",)),
+        ({"Artist": "deadmau5"}, ("deadmau5",)),
+        ({}, ()),
+    ],
+)
+def test_multi_tag_order(tags, expected) -> None:
+    """Verify multi-valued tags keep MusicBee's order, drop repeats and fall back to the single tag."""
+    assert Library(_xml({"1": {"Track ID": 1, **tags}}, [])).tracks["1"].artist_list == expected
+
+
+@pytest.mark.parametrize(("tags", "expected"), [({"Grouping": "Night; Drive; Night"}, ("Night", "Drive")), ({}, ())])
+def test_grouping(tags, expected) -> None:
+    """Verify Grouping is split on "; " in order, without repeats, and defaults to an empty tuple."""
+    assert Library(_xml({"1": {"Track ID": 1, **tags}}, [])).tracks["1"].grouping == expected
 
 
 def test_start_stop_time(lib_01) -> None:
@@ -146,6 +169,15 @@ def test_playlist_with_missing_folder() -> None:
     library = Library(_xml({}, [{"Playlist ID": 1, "Name": "Orphan", "Parent Persistent ID": "MISSING"}]))
     assert library.playlists["1"].folder_id == "MISSING"
     assert library.playlist_folders == {}
+
+
+def test_missing_playlist_track() -> None:
+    """Verify a playlist referencing an absent track raises MissingTrackError, still a KeyError."""
+    playlists = [{"Playlist ID": 7, "Playlist Items": [{"Track ID": 1}, {"Track ID": 2}]}]
+    with pytest.raises(MissingTrackError, match="Playlist 7 references Track ID 2") as error:
+        Library(_xml({"1": {"Track ID": 1}}, playlists))
+    assert isinstance(error.value, KeyError)
+    assert str(error.value) == "Playlist 7 references Track ID 2, absent from this library."
 
 
 def test_duplicate_playlist_id() -> None:
