@@ -12,12 +12,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `MissingTrackError` (a `KeyError`) when a playlist references a track absent from the library, naming the playlist
   and the track ID
 - `Track.banned` (`Love` tag set to `"B"`)
+- `PlaylistFolder`, with its `parent` folder, child `folders` and `playlists`; `Playlist.folder` links a playlist to
+  its folder. Two folders with the same persistent ID raise `DuplicatePlaylistError`
 
 ### Changed
 
 - **Breaking:** `Track.artist_list`, `genre`, `composer_list` and `grouping` are tuples in MusicBee's order, repeats
   dropped, instead of sorted lists; `grouping` defaults to `()` instead of `None`. A list never equals a tuple:
   compare with `("House",)`, not `["House"]`
+- **Breaking:** `Library.playlist_folders` holds `PlaylistFolder` objects instead of dicts: `folder["folder_name"]`
+  becomes `folder.name`, `folder_alternate_id` becomes `id`, `parent_id` and `playlists` become attributes
 - `repr()` of a `Playlist` leaves out its tracks
 
 - API reference: every `Track`, `Playlist` and `Library` attribute is listed with its type, default and XML

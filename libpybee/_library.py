@@ -9,7 +9,7 @@ import urllib.parse as u_parse
 import warnings
 
 # Local
-from libpybee._playlist import DuplicatePlaylistError, Playlist
+from libpybee._playlist import DuplicatePlaylistError, Playlist, PlaylistFolder
 from libpybee._track import DuplicateTrackError, MissingTrackError, Track
 
 # === Constants ===
@@ -109,7 +109,7 @@ class Library:
 
     Raises:
         DuplicateTrackError: Two tracks share the same ID.
-        DuplicatePlaylistError: Two playlists share the same ID.
+        DuplicatePlaylistError: Two playlists share the same ID, or two playlist folders the same persistent ID.
         MissingTrackError: A playlist references a track absent from the library.
 
     Warns:
@@ -148,10 +148,8 @@ class Library:
         self.tracks: dict[str, Track] = {}
         #: Every :class:`~libpybee.Playlist` (folders excluded), keyed by ``Playlist ID``.
         self.playlists: dict[str, Playlist] = {}
-        #: Every playlist folder, keyed by ``Playlist Persistent ID``, as a dict with ``folder_name``,
-        #: ``folder_alternate_id`` (``Playlist ID``), ``parent_id`` (parent folder's persistent ID, ``None`` at the
-        #: top level) and ``playlists`` (list of :class:`~libpybee.Playlist`).
-        self.playlist_folders: dict[str, dict[str, Any]] = {}
+        #: Every :class:`~libpybee.PlaylistFolder`, nested ones included, keyed by ``Playlist Persistent ID``.
+        self.playlist_folders: dict[str, PlaylistFolder] = {}
         self._load_tracks(tracks_raw)
         self._load_playlists(mbl.get("Playlists", []))
 
@@ -252,17 +250,35 @@ class Library:
             tracks.append(self.tracks[t_id])
         return tracks
 
+    def _folder(self, persistent_id: str | None) -> PlaylistFolder | None:
+        """Find a folder by persistent ID, `None` at the top level or when the library has no such folder."""
+        return None if persistent_id is None else self.playlist_folders.get(persistent_id)
+
+    def _load_folders(self, playlists_raw: list[dict[str, Any]]) -> None:
+        """Build a `PlaylistFolder` for each XML folder, then link every folder to its parent."""
+        for attributes in playlists_raw:
+            if not attributes.get("Folder"):
+                continue
+            f_id = attributes["Playlist Persistent ID"]
+            if f_id in self.playlist_folders:
+                raise DuplicatePlaylistError(f"Playlist folder {f_id} already exists in this library.")
+            self.playlist_folders[f_id] = PlaylistFolder(
+                id=str(attributes.get("Playlist ID")),
+                name=attributes.get("Name"),
+                parent_id=attributes.get("Parent Persistent ID"),
+                persistent_id=f_id,
+            )
+
+        # Linked once all are built, so a folder listed before its parent still finds it
+        for folder in self.playlist_folders.values():
+            folder.parent = self._folder(folder.parent_id)
+            if folder.parent is not None:
+                folder.parent.folders.append(folder)
+
     def _load_playlists(self, playlists_raw: list[dict[str, Any]]) -> None:
         """Build playlist folders, then a `Playlist` for each XML playlist, linked to its folder."""
         # Folders first, so a playlist listed before its folder still finds it
-        for attributes in playlists_raw:
-            if attributes.get("Folder"):
-                self.playlist_folders[attributes["Playlist Persistent ID"]] = {
-                    "folder_name": attributes.get("Name"),
-                    "folder_alternate_id": str(attributes.get("Playlist ID")),
-                    "parent_id": attributes.get("Parent Persistent ID"),
-                    "playlists": [],
-                }
+        self._load_folders(playlists_raw)
 
         for attributes in playlists_raw:
             if attributes.get("Folder"):
@@ -278,10 +294,11 @@ class Library:
                 all_items=attributes.get("All Items"),
                 description=attributes.get("Description"),
                 folder_id=attributes.get("Parent Persistent ID"),
+                folder=self._folder(attributes.get("Parent Persistent ID")),
                 persistent_id=attributes.get("Playlist Persistent ID"),
                 tracks=self._playlist_tracks(p_id, attributes.get("Playlist Items", [])),
             )
             self.playlists[p_id] = playlist
 
-            if playlist.folder_id is not None and playlist.folder_id in self.playlist_folders:
-                self.playlist_folders[playlist.folder_id]["playlists"].append(playlist)
+            if playlist.folder is not None:
+                playlist.folder.playlists.append(playlist)

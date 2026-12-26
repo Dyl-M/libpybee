@@ -55,8 +55,8 @@ print(library)
 - `library.tracks` — `{track_id: Track}`. Keys are the XML `Track ID` zero-padded to the number of digits of the
   track count (`"0001"` in a library of 4211 tracks).
 - `library.playlists` — `{playlist_id: Playlist}`. A playlist's `tracks` are the same objects as in `library.tracks`.
-- `library.playlist_folders` — `{persistent_id: folder}` where each folder is a dict with `folder_name`,
-  `folder_alternate_id`, `parent_id` (persistent ID of the parent folder, `None` at the top level) and `playlists`.
+- `library.playlist_folders` — `{persistent_id: PlaylistFolder}`, nested folders included. A folder links to its
+  `parent` (`None` at the top level), its child `folders` and its `playlists`; a playlist links back to its `folder`.
 
 `Library` also reads the same MusicBee XML export from a binary file-like object, for a file kept in an archive or
 downloaded in memory (iTunes binary plists are not supported):

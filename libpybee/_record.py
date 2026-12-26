@@ -1,4 +1,4 @@
-"""Define `_Record`, the base shared by the `Track` and `Playlist` dataclasses."""
+"""Define `_Record`, the base shared by the `Track`, `Playlist` and `PlaylistFolder` dataclasses."""
 
 # Standard library
 from collections.abc import Iterator
@@ -17,5 +17,5 @@ class _Record:
             yield f.name, getattr(self, f.name)
 
     def to_dict(self) -> dict[str, Any]:
-        """Return the attributes as a dictionary (nested `Track` objects are kept as they are)."""
+        """Return the attributes as a dictionary (nested `Track`, `Playlist` or `PlaylistFolder` objects kept as is)."""
         return dict(self)

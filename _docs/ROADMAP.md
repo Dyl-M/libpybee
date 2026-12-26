@@ -27,7 +27,7 @@ against the parser and this roadmap, along with both fixtures.
 - [x] `artist_list`, `genre`, `composer_list` and `grouping` as tuples in MusicBee's order, deduplicated, default
   `()` (the order MusicBee stores and displays, which sorting loses; tuples are hashable for `groupby()` /
   `value_counts()`; `grouping` is `None` today). Comparing them with a list now returns `False`: document it
-- [ ] `PlaylistFolder` dataclass instead of the `playlist_folders` dict of dicts, with its parent and child folders
+- [x] `PlaylistFolder` dataclass instead of the `playlist_folders` dict of dicts, with its parent and child folders
 - [ ] Rename `release_date` to `original_year`, after its XML tag (`Original Year`, a release date despite its
   name), as a tuple of strings split on `"; "` like `grouping`. No error on unusual values: `YYYY`, `YYYY-MM` and
   `YYYY-MM-DD` all occur, and several `"; "`-separated dates appear in three of five exports (`test_lib_01`
