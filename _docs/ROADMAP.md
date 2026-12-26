@@ -12,8 +12,8 @@
 
 ## Next — API cleanup (small changes, mostly breaking: group them in one release)
 
-- [ ] Leave `Playlist.tracks` out of `repr()` (`field(repr=False)`): a 516-track playlist's repr is 520k characters
-- [ ] `artist_list`, `genre`, `composer_list` and `grouping` as tuples in MusicBee's order, deduplicated, default
+- [x] Leave `Playlist.tracks` out of `repr()` (`field(repr=False)`): a 516-track playlist's repr is 520k characters
+- [x] `artist_list`, `genre`, `composer_list` and `grouping` as tuples in MusicBee's order, deduplicated, default
   `()` (the order MusicBee stores and displays, which sorting loses; tuples are hashable for `groupby()` /
   `value_counts()`; `grouping` is `None` today). Comparing them with a list now returns `False`: document it
 - [ ] `PlaylistFolder` dataclass instead of the `playlist_folders` dict of dicts, with its parent and child folders
@@ -21,7 +21,7 @@
   name). It stays a string, only in the `YYYY` or `YYYY-MM-DD` format (a real calendar date): any other value raises a
   dedicated error listing every offending track ID and value in one go, to fix them in MusicBee in a single pass. Fix
   the 22 values of `test_lib_01` (several `"; "`-separated dates) in the same change, or every test using it fails
-- [ ] Clear error when `Playlist Items` references a missing track (a bare `KeyError` today)
+- [x] Clear error when `Playlist Items` references a missing track (`MissingTrackError`, a `KeyError` subclass)
 - [ ] Search tracks and playlists by name (merges "search a playlist's tracks" and "search playlists by name")
 
 ## Next — tag coverage

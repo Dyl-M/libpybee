@@ -13,8 +13,8 @@ for track in library.tracks.values():
 
 ## Get all tracks mentioning an artist
 
-`artist_list` holds every artist MusicBee knows for the track (main artists, guests, remixers), so a search on it
-also finds featured appearances and remixes.
+`artist_list` holds every artist MusicBee knows for the track (main artists, guests, remixers), in MusicBee's order,
+so a search on it also finds featured appearances and remixes.
 
 ```python
 import libpybee
