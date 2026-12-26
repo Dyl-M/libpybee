@@ -115,23 +115,58 @@ def test_love_and_ban(tags, flags) -> None:
     assert (track.loved, track.banned) == flags
 
 
+def _typed_integers(*raws: bytes, tag: str = "Track Number") -> io.BytesIO:
+    """Build a library of one track per raw value, each written by hand inside `<integer>` as MusicBee does."""
+    xml = _xml({str(i): {"Track ID": i, tag: 1000 + i} for i in range(1, len(raws) + 1)}, []).getvalue()
+    for i, raw in enumerate(raws, 1):
+        xml = xml.replace(b"<integer>%d</integer>" % (1000 + i), b"<integer>" + raw + b"</integer>")
+    return io.BytesIO(xml)
+
+
 @pytest.mark.parametrize(
-    ("raw", "value"),
-    [(b"A1", "A1"), (b"1-12", "1-12"), (b"CD", "CD"), (b"128.000000", "128.000000"), (b"7", 7), (b"-3", -3)],
+    ("tag", "raw"),
+    [
+        ("Track Number", b"A1"),
+        ("Track Number", b"1-12"),
+        ("Track Number", b"128.000000"),
+        ("Disc Number", b"CD"),
+        ("BPM", b"fast"),
+    ],
 )
-def test_free_text_integer(raw, value) -> None:
-    """Verify an <integer> holding text typed in MusicBee loads as that text, while whole numbers stay int."""
-    xml = _xml({"1": {"Track ID": 1, "Track Number": 99}}, []).getvalue()
-    xml = xml.replace(b"<integer>99</integer>", b"<integer>" + raw + b"</integer>")
-    assert Library(io.BytesIO(xml)).tracks["1"].track_number == value
+def test_numeric_tag_text(tag, raw) -> None:
+    """Verify a numeric tag holding text is read as None, with a warning naming the track, tag and value."""
+    with pytest.warns(
+        UserWarning, match=f"^1 numeric tag\\(s\\) hold text.*: track 1 {tag} '{raw.decode()}'$"
+    ) as record:
+        track = Library(_typed_integers(raw, tag=tag)).tracks["1"]
+    assert track.to_dict()[tag.lower().replace(" ", "_")] is None
+    assert record[0].filename == __file__  # points at the Library() call
 
 
-@pytest.mark.parametrize(("raw", "value"), [(b"179.000000", 179), (b"128.5", 128.5), (b"128", 128), (b"fast", None)])
-def test_bpm_is_numeric(raw, value) -> None:
-    """Verify a decimal BPM becomes a number (int when whole), and non-numeric text becomes None."""
-    xml = _xml({"1": {"Track ID": 1, "BPM": 99}}, []).getvalue()
-    bpm = Library(io.BytesIO(xml.replace(b"<integer>99</integer>", b"<integer>" + raw + b"</integer>"))).tracks["1"].bpm
-    assert (bpm, type(bpm)) == (value, type(value))
+@pytest.mark.filterwarnings("error")
+@pytest.mark.parametrize(
+    ("tag", "raw", "value"),
+    [
+        ("Track Number", b"7", 7),
+        ("Track Number", b"-3", -3),
+        ("BPM", b"179.000000", 179),
+        ("BPM", b"128.5", 128.5),
+        ("BPM", b"128", 128),
+    ],
+)
+def test_numeric_tag_number(tag, raw, value) -> None:
+    """Verify whole numbers stay int and a decimal BPM becomes a number (int when whole), without a warning."""
+    number = Library(_typed_integers(raw, tag=tag)).tracks["1"].to_dict()[tag.lower().replace(" ", "_")]
+    assert (number, type(number)) == (value, type(value))
+
+
+def test_numeric_tag_text_single_warning() -> None:
+    """Verify every numeric tag holding text is listed in one warning per library."""
+    with pytest.warns(
+        UserWarning, match="^2 numeric tag.*: track 1 Track Number 'A1', track 2 Track Number 'B2'$"
+    ) as rec:
+        Library(_typed_integers(b"A1", b"B2"))
+    assert len(rec) == 1
 
 
 def test_counts_default_to_zero() -> None:

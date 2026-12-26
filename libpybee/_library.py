@@ -6,6 +6,7 @@ import plistlib
 import re
 from typing import IO, Any
 import urllib.parse as u_parse
+import warnings
 
 # Local
 from libpybee._playlist import DuplicatePlaylistError, Playlist
@@ -16,6 +17,7 @@ from libpybee._track import DuplicateTrackError, MissingTrackError, Track
 _DRIVE_PATH = re.compile(r"^/[A-Za-z]:")
 # MusicBee writes free-text tags (`A1`, `CD`, `128.000000`) inside <integer>, which plistlib rejects
 _NON_INT = re.compile(rb"<integer>(?!-?\d+</integer>)([^<]*)</integer>")
+_NUMERIC_TAGS = ("BPM", "Disc Count", "Disc Number", "Movement Count", "Movement Number", "Track Count", "Track Number")
 
 
 # === Helpers ===
@@ -59,15 +61,36 @@ def _multi_tag(attributes: dict[str, Any], name: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(values))
 
 
-def _number(value: int | str | None) -> int | float | None:
-    """Turn a BPM written as decimal text (`"179.000000"`) into a number, an `int` when whole; `None` for other text."""
-    if not isinstance(value, str):
-        return value
+def _number(value: str) -> int | float | None:
+    """Turn a number written as text (`"179.000000"`) into an `int` when whole, a `float` otherwise, else `None`."""
     try:
         number = float(value)
     except ValueError:
         return None
     return int(number) if number.is_integer() else number
+
+
+def _clean_numbers(attributes: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+    """Take the user-typed numeric tags holding text out of a track's attributes.
+
+    Args:
+        attributes: Track attributes from the XML.
+
+    Returns:
+        The attributes without those tags (a `BPM` written as a decimal, `"179.000000"`, is converted instead), and
+        the removed tags with their text.
+    """
+    clean, invalid = dict(attributes), {}
+    for tag in _NUMERIC_TAGS:
+        value = clean.get(tag)
+        if not isinstance(value, str):
+            continue
+        number = _number(value) if tag == "BPM" else None
+        if number is None:
+            invalid[tag] = clean.pop(tag)
+        else:
+            clean[tag] = number
+    return clean, invalid
 
 
 def _int_or_none(value: str | None) -> int | None:
@@ -88,6 +111,10 @@ class Library:
         DuplicateTrackError: Two tracks share the same ID.
         DuplicatePlaylistError: Two playlists share the same ID.
         MissingTrackError: A playlist references a track absent from the library.
+
+    Warns:
+        UserWarning: Numeric tags hold text typed in MusicBee (track number ``A1``, disc number ``CD``), read as
+            ``None``: one warning per library, listing every such track ID, tag and value.
     """
 
     def __init__(self, lib_path: str | os.PathLike[str] | IO[bytes]) -> None:
@@ -150,12 +177,15 @@ class Library:
         return f"{raw_id:0{self._id_width}d}"
 
     def _load_tracks(self, tracks_raw: dict[str, dict[str, Any]]) -> None:
-        """Build a `Track` for each XML track and store it in `tracks`."""
-        for attributes in tracks_raw.values():
-            t_id = self._track_id(attributes["Track ID"])
+        """Build a `Track` for each XML track and store it in `tracks`, warning once about numeric tags holding text."""
+        invalid = []
+        for raw in tracks_raw.values():
+            t_id = self._track_id(raw["Track ID"])
             if t_id in self.tracks:
                 raise DuplicateTrackError(f"Track ID {t_id} already exists in this library.")
 
+            attributes, bad = _clean_numbers(raw)
+            invalid += [f"track {t_id} {tag} {value!r}" for tag, value in bad.items()]
             get = attributes.get
             self.tracks[t_id] = Track(
                 id=t_id,
@@ -166,7 +196,7 @@ class Library:
                 album_rating=get("Album Rating"),
                 artist_list=_multi_tag(attributes, "Artist"),
                 bitrate=get("Bit Rate"),
-                bpm=_number(get("BPM")),
+                bpm=get("BPM"),
                 comments=get("Comments"),
                 compilation="Compilation" in attributes,
                 composer=get("Composer"),
@@ -203,6 +233,13 @@ class Library:
                 track_type=get("Track Type"),
                 work=get("Work"),
                 year=get("Year"),
+            )
+
+        if invalid:
+            warnings.warn(
+                f"{len(invalid)} numeric tag(s) hold text, read as None (fix them in MusicBee): {', '.join(invalid)}",
+                UserWarning,
+                stacklevel=3,
             )
 
     def _playlist_tracks(self, p_id: str, items: list[dict[str, Any]]) -> list[Track]:
