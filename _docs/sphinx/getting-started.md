@@ -77,5 +77,6 @@ Values keep the type MusicBee writes in the XML. Most are plain `int`, `str`, `b
 
 - `year` is an `int` (`2015`) or, when MusicBee stores a full date, a free-form string (`"21/05/2013"`,
   `"2022.12.31"`). libpybee does not guess the format.
-- `release_date` (XML `Original Year`) and `episode_date` are strings.
+- `original_year` (XML `Original Year`, a release date despite its name) is a tuple of strings, one per date, each
+  as written (`("2013-05-21",)`, `("2013", "2014-02-10")`). `episode_date` is a string.
 - `rating` and `album_rating` are integers from 0 to 100 (MusicBee stores half-stars as steps of 10).
