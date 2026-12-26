@@ -1,7 +1,7 @@
 """Define the `Track` object, one MusicBee library track."""
 
 # Standard library
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import datetime as dt
 
 # Local
@@ -12,8 +12,9 @@ from libpybee._record import _Record
 class Track(_Record):
     """A MusicBee track, built by :class:`~libpybee.Library` from its XML tags.
 
-    Every attribute but ``id`` defaults to an empty value (``None``, ``[]``, ``False`` or ``0``). Flags are ``True``
-    when their XML tag is present.
+    Every attribute but ``id`` defaults to an empty value (``None``, ``()``, ``False`` or ``0``). Flags are ``True``
+    when their XML tag is present. Multi-valued tags are tuples in MusicBee's order, without repeats: compare them with
+    a tuple (``track.genre == ("House",)``), as a list never equals a tuple.
     """
 
     #: Track ID (``Track ID``), zero-padded to the number of digits of the track count.
@@ -32,8 +33,8 @@ class Track(_Record):
     album_artist: str | None = None
     #: Album rating from 0 to 100 (``Album Rating``).
     album_rating: int | None = None
-    #: Every artist of the track, main, guests and remixers (``Artist1``, ``Artist2``, ... or ``Artist``), sorted.
-    artist_list: list[str] = field(default_factory=list)
+    #: Every artist of the track, main, guests and remixers (``Artist1``, ``Artist2``, ... or ``Artist``), in order.
+    artist_list: tuple[str, ...] = ()
     #: Bitrate in kbit/s (``Bit Rate``).
     bitrate: int | None = None
     #: Tempo in beats per minute (``BPM``).
@@ -44,8 +45,8 @@ class Track(_Record):
     compilation: bool = False
     #: Composer (``Composer``).
     composer: str | None = None
-    #: Every composer (``Composer1``, ``Composer2``, ... or ``Composer``), sorted.
-    composer_list: list[str] = field(default_factory=list)
+    #: Every composer (``Composer1``, ``Composer2``, ... or ``Composer``), in order.
+    composer_list: tuple[str, ...] = ()
     #: Date the track was added to the library (``Date Added``).
     date_added: dt.datetime | None = None
     #: Date the track was last modified (``Date Modified``).
@@ -60,10 +61,10 @@ class Track(_Record):
     episode_date: str | None = None
     #: Local path of the file (``Location``, decoded to ``D:/Music/...``).
     file_location: str | None = None
-    #: Genres (``Genre1``, ``Genre2``, ... or ``Genre``), sorted.
-    genre: list[str] = field(default_factory=list)
-    #: Groupings (``Grouping`` split on ``"; "``).
-    grouping: list[str] | None = None
+    #: Genres (``Genre1``, ``Genre2``, ... or ``Genre``), in order.
+    genre: tuple[str, ...] = ()
+    #: Groupings (``Grouping`` split on ``"; "``), in order.
+    grouping: tuple[str, ...] = ()
     #: File kind (``Kind``).
     kind: str | None = None
     #: Last play date (``Play Date UTC``).
@@ -116,3 +117,11 @@ class Track(_Record):
 
 class DuplicateTrackError(Exception):
     """Raised when a library holds two tracks with the same ID."""
+
+
+class MissingTrackError(KeyError):
+    """Raised when a playlist references a track ID absent from the library (a ``KeyError``, as before)."""
+
+    def __str__(self) -> str:
+        """Show the message as is (`KeyError` would quote it)."""
+        return str(self.args[0])

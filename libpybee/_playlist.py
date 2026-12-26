@@ -28,8 +28,8 @@ class Playlist(_Record):
     folder_id: str | None = None
     #: Persistent ID (``Playlist Persistent ID``).
     persistent_id: str | None = None
-    #: The library's :class:`~libpybee.Track` objects in playlist order (``Playlist Items``).
-    tracks: list[Track] = field(default_factory=list)
+    #: The library's :class:`~libpybee.Track` objects in playlist order (``Playlist Items``), left out of ``repr()``.
+    tracks: list[Track] = field(default_factory=list, repr=False)
 
     def __str__(self) -> str:
         """Format the playlist as `[ID] Name: N track(s).`."""

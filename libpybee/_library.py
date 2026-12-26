@@ -7,12 +7,9 @@ import re
 from typing import IO, Any
 import urllib.parse as u_parse
 
-# Third-party
-import unidecode
-
 # Local
 from libpybee._playlist import DuplicatePlaylistError, Playlist
-from libpybee._track import DuplicateTrackError, Track
+from libpybee._track import DuplicateTrackError, MissingTrackError, Track
 
 # === Constants ===
 
@@ -35,7 +32,7 @@ def _url_to_path(url: str) -> str:
     return path[1:] if _DRIVE_PATH.match(path) else path
 
 
-def _multi_tag(attributes: dict[str, Any], name: str) -> list[str]:
+def _multi_tag(attributes: dict[str, Any], name: str) -> tuple[str, ...]:
     """Collect a multi-valued tag (`Artist1`, `Artist2`, ...), falling back to the single tag (`Artist`).
 
     Args:
@@ -43,20 +40,17 @@ def _multi_tag(attributes: dict[str, Any], name: str) -> list[str]:
         name: Tag name, without index.
 
     Returns:
-        Unique values sorted case- and accent-insensitively, or an empty list when the tag is absent.
+        The values in MusicBee's order, repeats dropped (first kept), or `()` when the tag is absent.
     """
-    if f"{name}1" in attributes:
-        values: set[str] = set()
-        idx = 1
-        while f"{name}{idx}" in attributes:
-            values.add(attributes[f"{name}{idx}"])
-            idx += 1
-        return sorted(values, key=lambda tag: unidecode.unidecode(tag).lower())
+    if f"{name}1" not in attributes:
+        return (attributes[name],) if name in attributes else ()
 
-    if name in attributes:
-        return [attributes[name]]
-
-    return []
+    values = []
+    idx = 1
+    while f"{name}{idx}" in attributes:
+        values.append(attributes[f"{name}{idx}"])
+        idx += 1
+    return tuple(dict.fromkeys(values))
 
 
 def _int_or_none(value: str | None) -> int | None:
@@ -76,6 +70,7 @@ class Library:
     Raises:
         DuplicateTrackError: Two tracks share the same ID.
         DuplicatePlaylistError: Two playlists share the same ID.
+        MissingTrackError: A playlist references a track absent from the library.
     """
 
     def __init__(self, lib_path: str | os.PathLike[str] | IO[bytes]) -> None:
@@ -166,7 +161,7 @@ class Library:
                 episode_date=get("Episode Date"),
                 file_location=_url_to_path(attributes["Location"]) if "Location" in attributes else None,
                 genre=_multi_tag(attributes, "Genre"),
-                grouping=attributes["Grouping"].split("; ") if "Grouping" in attributes else None,
+                grouping=tuple(dict.fromkeys(attributes["Grouping"].split("; "))) if "Grouping" in attributes else (),
                 kind=get("Kind"),
                 last_played=get("Play Date UTC"),
                 length=get("Total Time"),
@@ -190,6 +185,16 @@ class Library:
                 work=get("Work"),
                 year=get("Year"),
             )
+
+    def _playlist_tracks(self, p_id: str, items: list[dict[str, Any]]) -> list[Track]:
+        """Resolve a playlist's `Playlist Items` into the library's `Track` objects, in order."""
+        tracks = []
+        for item in items:
+            t_id = self._track_id(item["Track ID"])
+            if t_id not in self.tracks:
+                raise MissingTrackError(f"Playlist {p_id} references Track ID {t_id}, absent from this library.")
+            tracks.append(self.tracks[t_id])
+        return tracks
 
     def _load_playlists(self, playlists_raw: list[dict[str, Any]]) -> None:
         """Build playlist folders, then a `Playlist` for each XML playlist, linked to its folder."""
@@ -218,7 +223,7 @@ class Library:
                 description=attributes.get("Description"),
                 folder_id=attributes.get("Parent Persistent ID"),
                 persistent_id=attributes.get("Playlist Persistent ID"),
-                tracks=[self.tracks[self._track_id(t["Track ID"])] for t in attributes.get("Playlist Items", [])],
+                tracks=self._playlist_tracks(p_id, attributes.get("Playlist Items", [])),
             )
             self.playlists[p_id] = playlist
 
