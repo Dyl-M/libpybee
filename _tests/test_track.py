@@ -10,6 +10,7 @@ def test_defaults() -> None:
     assert str(track) == "[X001] None - None"
     assert track.artist_list == ()
     assert track.grouping == ()
+    assert track.original_year == ()
     assert track.play_count == 0
     assert track.loved is False
     assert track.banned is False

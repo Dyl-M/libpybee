@@ -94,6 +94,28 @@ def test_grouping(tags, expected) -> None:
     assert Library(_xml({"1": {"Track ID": 1, **tags}}, [])).tracks["1"].grouping == expected
 
 
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("2013-05-21; 2014; 2013-05-21", ("2013-05-21", "2014")),
+        ("2013-05", ("2013-05",)),
+        ("213-05-21", ("213-05-21",)),
+        (None, ()),
+    ],
+)
+def test_original_year(value, expected) -> None:
+    """Verify Original Year is split on "; " in order, without repeats, each date kept as written."""
+    tags = {} if value is None else {"Original Year": value}
+    assert Library(_xml({"1": {"Track ID": 1, **tags}}, [])).tracks["1"].original_year == expected
+
+
+def test_original_year_fixture(lib_01) -> None:
+    """Verify the fixture's several-date Original Year values are split into tuples of strings."""
+    years = [t.original_year for t in lib_01.tracks.values() if t.original_year]
+    assert all(isinstance(y, tuple) and all(isinstance(d, str) for d in y) for y in years)
+    assert sum(len(y) > 1 for y in years) == 22
+
+
 def test_start_stop_time(lib_01) -> None:
     """Verify Start / End tags are parsed as integers."""
     track = next((t for t in lib_01.tracks.values() if t.start_time is not None), None)
