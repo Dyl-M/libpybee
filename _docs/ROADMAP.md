@@ -34,7 +34,7 @@ against the parser and this roadmap, along with both fixtures.
   included), which a strict format would refuse to load. Values in another format (a 3-digit year typo) stay as
   written
 - [ ] `album_artist_list`, maybe: 287 `Album Artist` values of one export are `"; "`-separated, but MusicBee exports no
-  `Album Artist1..N`, so splitting them would be libpybee's own convention
+  `Album Artist1..N`, so splitting them would be a convention of libpybee alone
 - [ ] Drop `Playlist.all_items`, maybe: `All Items` is `True` on every playlist and folder of all five exports
 - [x] Clear error when `Playlist Items` references a missing track (`MissingTrackError`, a `KeyError` subclass)
 - [ ] Search tracks and playlists by name (merges "search a playlist's tracks" and "search playlists by name")

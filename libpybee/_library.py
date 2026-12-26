@@ -31,7 +31,7 @@ def _url_to_path(url: str) -> str:
 
     Returns:
         The decoded path, without the leading `/` before a Windows drive letter (`D:/Music/...`). Any other URL
-        (a radio stream's `http://...`) is returned unchanged.
+        (a radio stream's web address) is returned unchanged.
     """
     parsed = u_parse.urlparse(url)
     if parsed.scheme != "file":
