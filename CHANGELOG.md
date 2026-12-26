@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `MissingTrackError` (a `KeyError`) when a playlist references a track absent from the library, naming the playlist
   and the track ID
+- `Track.banned` (`Love` tag set to `"B"`)
 
 ### Changed
 
@@ -26,6 +27,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - The `unidecode` dependency: libpybee has no runtime dependency
+
+### Fixed
+
+- Libraries with text in a numeric tag (`A1` or `1-12` as track number, `CD` as disc number, `128.000000` as BPM)
+  load instead of failing in `plistlib`: `Track.track_number`, `track_count`, `disc_number`, `disc_count`,
+  `movement_number` and `movement_count` hold that text as a string; `Track.bpm` turns decimal text into a number
+  (`179`, or a `float` such as `128.5`) and other text into `None`
+- Banned tracks (`Love` set to `"B"`) are no longer reported as loved
+- `Track.file_location` keeps a stream's `http://` URL as is instead of dropping its host
 
 ## [0.3.0] - 2026-12-24
 
