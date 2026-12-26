@@ -83,14 +83,15 @@ class Track(_Record):
     movement_name: str | None = None
     #: Movement number (``Movement Number``).
     movement_number: int | None = None
+    #: Original release dates (``Original Year`` split on ``"; "``), in order, each as written (``"2013"``,
+    #: ``"2013-05"``, ``"2013-05-21"``).
+    original_year: tuple[str, ...] = ()
     #: Number of plays (``Play Count``).
     play_count: int = 0
     #: Persistent ID, stable across library exports (``Persistent ID``).
     persistent_id: str | None = None
     #: Rating from 0 to 100 (``Rating``).
     rating: int | None = None
-    #: Original release date, as written by MusicBee (``Original Year``).
-    release_date: str | None = None
     #: Sample rate in Hz (``Sample Rate``).
     sample_rate: int | None = None
     #: File size in bytes (``Size``).

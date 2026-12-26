@@ -61,6 +61,11 @@ def _multi_tag(attributes: dict[str, Any], name: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(values))
 
 
+def _split_tag(value: str | None) -> tuple[str, ...]:
+    """Split a tag MusicBee joins with `"; "` (`Grouping`, `Original Year`), in order, repeats dropped (first kept)."""
+    return () if value is None else tuple(dict.fromkeys(value.split("; ")))
+
+
 def _number(value: str) -> int | float | None:
     """Turn a number written as text (`"179.000000"`) into an `int` when whole, a `float` otherwise, else `None`."""
     try:
@@ -207,7 +212,7 @@ class Library:
                 episode_date=get("Episode Date"),
                 file_location=_url_to_path(attributes["Location"]) if "Location" in attributes else None,
                 genre=_multi_tag(attributes, "Genre"),
-                grouping=tuple(dict.fromkeys(attributes["Grouping"].split("; "))) if "Grouping" in attributes else (),
+                grouping=_split_tag(get("Grouping")),
                 kind=get("Kind"),
                 last_played=get("Play Date UTC"),
                 length=get("Total Time"),
@@ -216,10 +221,10 @@ class Library:
                 movement_count=get("Movement Count"),
                 movement_name=get("Movement Name"),
                 movement_number=get("Movement Number"),
+                original_year=_split_tag(get("Original Year")),
                 play_count=get("Play Count", 0),
                 persistent_id=get("Persistent ID"),
                 rating=get("Rating"),
-                release_date=get("Original Year"),
                 sample_rate=get("Sample Rate"),
                 size=get("Size"),
                 skip_count=get("Skip Count", 0),

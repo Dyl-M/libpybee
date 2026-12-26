@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** `Track.artist_list`, `genre`, `composer_list` and `grouping` are tuples in MusicBee's order, repeats
   dropped, instead of sorted lists; `grouping` defaults to `()` instead of `None`. A list never equals a tuple:
   compare with `("House",)`, not `["House"]`
+- **Breaking:** `Track.release_date` is renamed `original_year`, after its XML tag (`Original Year`), and is a tuple
+  of dates split on `"; "`, each kept as written (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`), default `()`
 - **Breaking:** `Library.playlist_folders` holds `PlaylistFolder` objects instead of dicts: `folder["folder_name"]`
   becomes `folder.name`, `folder_alternate_id` becomes `id`, `parent_id` and `playlists` become attributes
 - `repr()` of a `Playlist` leaves out its tracks
