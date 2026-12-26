@@ -12,6 +12,7 @@ def test_defaults() -> None:
     assert track.grouping == ()
     assert track.play_count == 0
     assert track.loved is False
+    assert track.banned is False
 
 
 def test_same_id_allowed_outside_a_library() -> None:

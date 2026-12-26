@@ -13,8 +13,10 @@ class Track(_Record):
     """A MusicBee track, built by :class:`~libpybee.Library` from its XML tags.
 
     Every attribute but ``id`` defaults to an empty value (``None``, ``()``, ``False`` or ``0``). Flags are ``True``
-    when their XML tag is present. Multi-valued tags are tuples in MusicBee's order, without repeats: compare them with
-    a tuple (``track.genre == ("House",)``), as a list never equals a tuple.
+    when their XML tag is present (``Love`` holds ``"L"`` or ``"B"``, for loved or banned). Numeric tags typed in
+    MusicBee (track, disc and movement numbers and counts, BPM) are ``None`` when they hold text (``"A1"``), with a
+    warning from :class:`~libpybee.Library`. Multi-valued tags are tuples in MusicBee's order, without repeats:
+    compare them with a tuple (``track.genre == ("House",)``), as a list never equals a tuple.
     """
 
     #: Track ID (``Track ID``), zero-padded to the number of digits of the track count.
@@ -35,10 +37,12 @@ class Track(_Record):
     album_rating: int | None = None
     #: Every artist of the track, main, guests and remixers (``Artist1``, ``Artist2``, ... or ``Artist``), in order.
     artist_list: tuple[str, ...] = ()
+    #: Banned track (``Love`` is ``"B"``).
+    banned: bool = False
     #: Bitrate in kbit/s (``Bit Rate``).
     bitrate: int | None = None
-    #: Tempo in beats per minute (``BPM``).
-    bpm: int | None = None
+    #: Tempo in beats per minute (``BPM``), a ``float`` for a fractional tempo.
+    bpm: int | float | None = None
     #: Comments (``Comments``).
     comments: str | None = None
     #: Part of a compilation (``Compilation`` tag present).
@@ -59,7 +63,7 @@ class Track(_Record):
     encoder: str | None = None
     #: Episode date, for podcasts (``Episode Date``).
     episode_date: str | None = None
-    #: Local path of the file (``Location``, decoded to ``D:/Music/...``).
+    #: Local path of the file (``Location``, decoded to ``D:/Music/...``), or a stream's URL as is.
     file_location: str | None = None
     #: Genres (``Genre1``, ``Genre2``, ... or ``Genre``), in order.
     genre: tuple[str, ...] = ()
@@ -71,7 +75,7 @@ class Track(_Record):
     last_played: dt.datetime | None = None
     #: Duration in milliseconds (``Total Time``).
     length: int | None = None
-    #: Loved track (``Love`` tag present).
+    #: Loved track (``Love`` is ``"L"``).
     loved: bool = False
     #: Number of movements (``Movement Count``).
     movement_count: int | None = None

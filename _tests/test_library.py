@@ -106,6 +106,69 @@ def test_loved(lib_02) -> None:
     assert sum(t.loved for t in lib_02.tracks.values()) == 75
 
 
+@pytest.mark.parametrize(
+    ("tags", "flags"), [({"Love": "L"}, (True, False)), ({"Love": "B"}, (False, True)), ({}, (False, False))]
+)
+def test_love_and_ban(tags, flags) -> None:
+    """Verify the Love tag tells loved ("L") from banned ("B") tracks."""
+    track = Library(_xml({"1": {"Track ID": 1, **tags}}, [])).tracks["1"]
+    assert (track.loved, track.banned) == flags
+
+
+def _typed_integers(*raws: bytes, tag: str = "Track Number") -> io.BytesIO:
+    """Build a library of one track per raw value, each written by hand inside `<integer>` as MusicBee does."""
+    xml = _xml({str(i): {"Track ID": i, tag: 1000 + i} for i in range(1, len(raws) + 1)}, []).getvalue()
+    for i, raw in enumerate(raws, 1):
+        xml = xml.replace(b"<integer>%d</integer>" % (1000 + i), b"<integer>" + raw + b"</integer>")
+    return io.BytesIO(xml)
+
+
+@pytest.mark.parametrize(
+    ("tag", "raw"),
+    [
+        ("Track Number", b"A1"),
+        ("Track Number", b"1-12"),
+        ("Track Number", b"128.000000"),
+        ("Disc Number", b"CD"),
+        ("BPM", b"fast"),
+    ],
+)
+def test_numeric_tag_text(tag, raw) -> None:
+    """Verify a numeric tag holding text is read as None, with a warning naming the track, tag and value."""
+    with pytest.warns(
+        UserWarning, match=f"^1 numeric tag\\(s\\) hold text.*: track 1 {tag} '{raw.decode()}'$"
+    ) as record:
+        track = Library(_typed_integers(raw, tag=tag)).tracks["1"]
+    assert track.to_dict()[tag.lower().replace(" ", "_")] is None
+    assert record[0].filename == __file__  # points at the Library() call
+
+
+@pytest.mark.filterwarnings("error")
+@pytest.mark.parametrize(
+    ("tag", "raw", "value"),
+    [
+        ("Track Number", b"7", 7),
+        ("Track Number", b"-3", -3),
+        ("BPM", b"179.000000", 179),
+        ("BPM", b"128.5", 128.5),
+        ("BPM", b"128", 128),
+    ],
+)
+def test_numeric_tag_number(tag, raw, value) -> None:
+    """Verify whole numbers stay int and a decimal BPM becomes a number (int when whole), without a warning."""
+    number = Library(_typed_integers(raw, tag=tag)).tracks["1"].to_dict()[tag.lower().replace(" ", "_")]
+    assert (number, type(number)) == (value, type(value))
+
+
+def test_numeric_tag_text_single_warning() -> None:
+    """Verify every numeric tag holding text is listed in one warning per library."""
+    with pytest.warns(
+        UserWarning, match="^2 numeric tag.*: track 1 Track Number 'A1', track 2 Track Number 'B2'$"
+    ) as rec:
+        Library(_typed_integers(b"A1", b"B2"))
+    assert len(rec) == 1
+
+
 def test_counts_default_to_zero() -> None:
     """Verify play and skip counts default to 0 when MusicBee writes no tag."""
     track = Library(_xml({"1": {"Track ID": 1}}, [])).tracks["1"]
@@ -123,6 +186,7 @@ def test_duplicate_track_id() -> None:
     [
         ("file://localhost/D:/My%20Music/a.mp3", "D:/My Music/a.mp3"),
         ("file://localhost/home/me/a.mp3", "/home/me/a.mp3"),
+        ("http://radio.example/live%20mix", "http://radio.example/live%20mix"),
     ],
 )
 def test_file_location(url, path) -> None:
