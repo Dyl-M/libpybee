@@ -19,8 +19,6 @@ class Playlist(_Record):
     id: str
     #: Playlist name (``Name``).
     name: str | None = None
-    #: Whether the playlist shows all items (``All Items``).
-    all_items: bool | None = None
     #: Playlist description (``Description``).
     description: str | None = None
     #: Persistent ID of the parent folder (``Parent Persistent ID``), a key of
