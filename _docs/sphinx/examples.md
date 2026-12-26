@@ -64,26 +64,23 @@ with open("playlist.csv", "w", encoding="utf-8", newline="") as csv_file:
 
 ## Display playlists by folder
 
-Folders can be nested: `parent_id` is the persistent ID of the parent folder, `None` at the top level.
+Folders can be nested: `parent` is the parent folder, `None` at the top level, and `folders` holds the child folders.
 
 ```python
 import libpybee
 
 library = libpybee.Library("iTunes Music Library.xml")
-folders = library.playlist_folders
 
 
-def show(folder_id: str, depth: int = 0) -> None:
-    folder = folders[folder_id]
-    print("  " * depth + f"FOLDER: {folder['folder_name']}")
-    for playlist in folder["playlists"]:
+def show(folder: libpybee.PlaylistFolder, depth: int = 0) -> None:
+    print("  " * depth + f"FOLDER: {folder.name}")
+    for playlist in folder.playlists:
         print("  " * (depth + 1) + str(playlist))
-    for child_id, child in folders.items():
-        if child["parent_id"] == folder_id:
-            show(child_id, depth + 1)
+    for child in folder.folders:
+        show(child, depth + 1)
 
 
-for folder_id, folder in folders.items():
-    if folder["parent_id"] is None:
-        show(folder_id)
+for folder in library.playlist_folders.values():
+    if folder.parent is None:
+        show(folder)
 ```
