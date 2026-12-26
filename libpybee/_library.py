@@ -296,7 +296,6 @@ class Library:
             playlist = Playlist(
                 id=p_id,
                 name=attributes.get("Name"),
-                all_items=attributes.get("All Items"),
                 description=attributes.get("Description"),
                 folder_id=attributes.get("Parent Persistent ID"),
                 folder=self._folder(attributes.get("Parent Persistent ID")),

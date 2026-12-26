@@ -33,9 +33,7 @@ against the parser and this roadmap, along with both fixtures.
   `YYYY-MM-DD` all occur, and several `"; "`-separated dates appear in three of five exports (`test_lib_01`
   included), which a strict format would refuse to load. Values in another format (a 3-digit year typo) stay as
   written
-- [ ] `album_artist_list`, maybe: 287 `Album Artist` values of one export are `"; "`-separated, but MusicBee exports no
-  `Album Artist1..N`, so splitting them would be a convention of libpybee alone
-- [ ] Drop `Playlist.all_items`, maybe: `All Items` is `True` on every playlist and folder of all five exports
+- [x] Drop `Playlist.all_items`: `All Items` is `True` on every playlist and folder of all five exports
 - [x] Clear error when `Playlist Items` references a missing track (`MissingTrackError`, a `KeyError` subclass)
 - [ ] Search tracks and playlists by name (merges "search a playlist's tracks" and "search playlists by name")
 
@@ -80,4 +78,7 @@ undocumented format that MusicBee can change in any version, and some tag codes 
 - libpytunes `Disabled` (#71), `Release Date` (#72), smart / genius playlist detection (#59) and `Distinguished Kind`
   (#57): iTunes-only keys, absent from MusicBee's export
 - Writing back to the library: MusicBee owns its files, use its plugin API instead
+- `album_artist_list`: `Album Artist` names the album's main artist or artists as one value, and MusicBee exports no
+  `Album Artist1..N`, so splitting it would be a convention of libpybee alone. Each artist of a track is already in
+  `artist_list`
 - A pandas dependency: `pd.DataFrame(t.to_dict() for t in lib.tracks.values())` is one line
