@@ -16,7 +16,8 @@ Three more user exports (5210, 26760 and 739 tracks, MusicBee 3.6 and 3.7; kept 
 against the parser and this roadmap, along with both fixtures.
 
 - [x] Load libraries with text in a numeric tag: MusicBee writes `A1` / `1-12` (track number), `CD` (disc number),
-  `128.000000` (BPM) inside `<integer>`, which made `plistlib` reject the whole 26760-track export
+  `128.000000` (BPM) inside `<integer>`, which made `plistlib` reject the whole 26760-track export. These look like
+  input errors: they are read as `None` with one warning listing them all (a decimal BPM is converted instead)
 - [x] Tell banned tracks (`Love` = `"B"`) from loved ones (`"L"`): `Track.banned`
 - [x] Keep a stream's `http://` `Location` as is (its host was dropped)
 

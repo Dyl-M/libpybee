@@ -31,9 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Libraries with text in a numeric tag (`A1` or `1-12` as track number, `CD` as disc number, `128.000000` as BPM)
-  load instead of failing in `plistlib`: `Track.track_number`, `track_count`, `disc_number`, `disc_count`,
-  `movement_number` and `movement_count` hold that text as a string; `Track.bpm` turns decimal text into a number
-  (`179`, or a `float` such as `128.5`) and other text into `None`
+  load instead of failing in `plistlib`: those tags are read as `None`, with one `UserWarning` per library listing
+  every track ID, tag and value to fix in MusicBee. A BPM written as a decimal becomes a number instead (`179`, or a
+  `float` such as `128.5`)
 - Banned tracks (`Love` set to `"B"`) are no longer reported as loved
 - `Track.file_location` keeps a stream's `http://` URL as is instead of dropping its host
 
