@@ -14,6 +14,8 @@ from libpybee._track import Track
 
 _T = TypeVar("_T")
 _TOKENIZER = "folded"
+# Fuzzy terms: no prefix match (it made "lev" match "love"), one edit, a swap of two letters counting as one
+_FUZZY: tuple[bool, int, bool] = (False, 1, True)
 # Lowercased, then accents folded to ASCII, so "beyonce" matches "Beyoncé"
 _ANALYZER = (
     tantivy.TextAnalyzerBuilder(tantivy.Tokenizer.simple())
@@ -77,7 +79,7 @@ class _SearchIndex(Generic[_T]):
             raise ValueError(f"limit must be at least 1, or None for every match, not {limit}.")
         if not self._items:
             return []
-        fuzzy_fields: dict[str, tuple[bool, int, bool]] = dict.fromkeys(self._fields, (False, 1, True)) if fuzzy else {}
+        fuzzy_fields = dict.fromkeys(self._fields if fuzzy else (), _FUZZY)
         try:
             parsed = self._index.parse_query(query, self._fields, field_boosts=self._boosts, fuzzy_fields=fuzzy_fields)
         except ValueError:
