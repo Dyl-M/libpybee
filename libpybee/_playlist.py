@@ -2,9 +2,12 @@
 
 # Standard library
 from dataclasses import dataclass, field
+from functools import cached_property
+from typing import Any
 
 # Local
 from libpybee._record import _Record
+from libpybee._search import _index_tracks, _SearchIndex, _without_indexes
 from libpybee._track import Track
 
 
@@ -35,6 +38,36 @@ class Playlist(_Record):
     def __str__(self) -> str:
         """Format the playlist as `[ID] Name: N track(s).`."""
         return f"[{self.id}] {self.name}: {len(self.tracks)} track(s)."
+
+    def search(self, query: str, *, fuzzy: bool = False, limit: int | None = 10) -> list[Track]:
+        """Search this playlist's tracks, as :meth:`Library.search_tracks <libpybee.Library.search_tracks>` does.
+
+        Query fields are ``title`` (weighted highest), ``artist``, ``album_artist``, ``album``, ``composer`` and
+        ``genre``. The index is built on the first search: later changes to :attr:`tracks` are not picked up.
+
+        Args:
+            query: Words, ``"phrases"``, fields (``artist:avicii``) and operators (``AND``, ``OR``, ``-word``), in
+                the tantivy query language. Case and accents are ignored. Text that isn't valid syntax as typed (a
+                title such as ``Re: Stacks``) is searched as a phrase.
+            fuzzy: Also match words one typo away (``avici`` finds ``Avicii``).
+            limit: Maximum number of tracks returned, at least 1, ``None`` for every match.
+
+        Returns:
+            The matching tracks, best match first.
+
+        Raises:
+            ValueError: ``limit`` is below 1.
+        """
+        return self._search_index.search(query, fuzzy, limit)
+
+    @cached_property
+    def _search_index(self) -> _SearchIndex[Track]:
+        """Index the tracks on first search."""
+        return _index_tracks(self.tracks)
+
+    def __getstate__(self) -> dict[str, Any]:
+        """Leave the search index out of pickles and copies: it is rebuilt on the next search."""
+        return _without_indexes(self.__dict__)
 
 
 @dataclass(eq=False)

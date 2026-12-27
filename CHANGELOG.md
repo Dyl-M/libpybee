@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Track.banned` (`Love` tag set to `"B"`)
 - `PlaylistFolder`, with its `parent` folder, child `folders` and `playlists`; `Playlist.folder` links a playlist to
   its folder. Two folders with the same persistent ID raise `DuplicatePlaylistError`
+- Full-text search: `Library.search_tracks()` (title, artists, album artist, album, composers, genres),
+  `Library.search_playlists()` (name, description) and `Playlist.search()`, ranked, ignoring case and accents, in
+  the tantivy query language, with optional typo tolerance (`fuzzy=True`) and a `limit` (10 by default)
+- `tantivy` runtime dependency (`>=0.27,<0.28`), the search engine
 
 ### Changed
 
@@ -32,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- The `unidecode` dependency: libpybee has no runtime dependency
+- The `unidecode` dependency
 - **Breaking:** `Playlist.all_items`: MusicBee writes `All Items` as `True` on every playlist and folder
 
 ### Fixed
