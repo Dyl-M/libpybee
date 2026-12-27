@@ -35,7 +35,8 @@ against the parser and this roadmap, along with both fixtures.
   written
 - [x] Drop `Playlist.all_items`: `All Items` is `True` on every playlist and folder of all five exports
 - [x] Clear error when `Playlist Items` references a missing track (`MissingTrackError`, a `KeyError` subclass)
-- [ ] Search tracks and playlists by name (merges "search a playlist's tracks" and "search playlists by name")
+- [x] Search tracks and playlists by name (merges "search a playlist's tracks" and "search playlists by name"):
+  full-text search on tantivy, ranked, case and accent insensitive, optional typo tolerance
 
 ## Next — tag coverage
 

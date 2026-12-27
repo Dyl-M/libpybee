@@ -27,6 +27,30 @@ for track in retro_tracks:
     print(track.title)
 ```
 
+## Search tracks and playlists
+
+`search_tracks()` matches the title, artists, album artist, album, composers and genres, best match first (a title
+match ranks highest). Case and accents are ignored, so `beyonce` finds `Beyoncé`. The query follows
+[the tantivy query language](https://docs.rs/tantivy/latest/tantivy/query/struct.QueryParser.html): `"phrases"`,
+fields (`artist:`, `album_artist:`, `album:`, `composer:`, `genre:`, `title:`), `AND` / `OR` and `-word` to exclude.
+Text that isn't valid syntax as typed, such as a title with a colon or brackets (`Re: Stacks`), is searched as a
+phrase.
+
+```python
+import libpybee
+
+library = libpybee.Library("iTunes Music Library.xml")
+
+# The 10 best matches, then every match
+library.search_tracks("strobe")
+library.search_tracks("artist:deadmau5 -remix", limit=None)
+# One typo away per word
+library.search_tracks("deadmau", fuzzy=True)
+# Playlists by name, then description; tracks within one playlist
+library.search_playlists("chill")
+library.playlists["1234"].search("house")
+```
+
 ## Export the library as JSON
 
 ```python
