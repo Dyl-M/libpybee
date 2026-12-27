@@ -1,6 +1,7 @@
 """Define the `Library` object, the parsed MusicBee "iTunes" XML library."""
 
 # Standard library
+from functools import cached_property
 import os
 import plistlib
 import re
@@ -10,6 +11,7 @@ import warnings
 
 # Local
 from libpybee._playlist import DuplicatePlaylistError, Playlist, PlaylistFolder
+from libpybee._search import _index_tracks, _SearchIndex, _without_indexes
 from libpybee._track import DuplicateTrackError, MissingTrackError, Track
 
 # === Constants ===
@@ -172,6 +174,65 @@ class Library:
             f"* Number of playlists: {len(self.playlists)}\n"
             f"* Number of playlist folders: {len(self.playlist_folders)}"
         )
+
+    # --- Search ---
+
+    def search_tracks(self, query: str, *, fuzzy: bool = False, limit: int | None = 10) -> list[Track]:
+        """Search the tracks on their title, artists, album artist, album, composers and genres.
+
+        Query fields are ``title`` (weighted highest), ``artist`` (every artist of
+        :attr:`~libpybee.Track.artist_list`), ``album_artist``, ``album``, ``composer`` and ``genre``. The index is
+        built on the first search: later changes to :attr:`tracks` are not picked up.
+
+        Args:
+            query: Words, ``"phrases"``, fields (``artist:avicii``) and operators (``AND``, ``OR``, ``-word``), in
+                the tantivy query language. Case and accents are ignored. Text that isn't valid syntax as typed (a
+                title such as ``Re: Stacks``) is searched as a phrase.
+            fuzzy: Also match words one typo away (``avici`` finds ``Avicii``).
+            limit: Maximum number of tracks returned, at least 1, ``None`` for every match.
+
+        Returns:
+            The matching tracks, best match first.
+
+        Raises:
+            ValueError: ``limit`` is below 1.
+        """
+        return self._track_index.search(query, fuzzy, limit)
+
+    def search_playlists(self, query: str, *, fuzzy: bool = False, limit: int | None = 10) -> list[Playlist]:
+        """Search the playlists on their name (weighted highest) and description.
+
+        Query fields are ``name`` and ``description``; arguments, results and errors are those of
+        :meth:`search_tracks`. The index is built on the first search: later changes to :attr:`playlists` are not
+        picked up.
+
+        Args:
+            query: The query, in the tantivy query language.
+            fuzzy: Also match words one typo away.
+            limit: Maximum number of playlists returned, at least 1, ``None`` for every match.
+
+        Returns:
+            The matching playlists, best match first.
+
+        Raises:
+            ValueError: ``limit`` is below 1.
+        """
+        return self._playlist_index.search(query, fuzzy, limit)
+
+    @cached_property
+    def _track_index(self) -> _SearchIndex[Track]:
+        """Index the tracks on first search."""
+        return _index_tracks(list(self.tracks.values()))
+
+    @cached_property
+    def _playlist_index(self) -> _SearchIndex[Playlist]:
+        """Index the playlists on first search."""
+        fields = {"name": lambda p: (p.name,), "description": lambda p: (p.description,)}
+        return _SearchIndex(list(self.playlists.values()), fields, {"name": 3.0})
+
+    def __getstate__(self) -> dict[str, Any]:
+        """Leave the search indexes out of pickles and copies: they are rebuilt on the next search."""
+        return _without_indexes(self.__dict__)
 
     # --- Loaders ---
 
