@@ -39,15 +39,15 @@ print(library)
 
 ```text
 - MusicBee Library Information -
-* MusicBee Version: 3.5.8698.34385
+* MusicBee Version: 3.6.9202.37404
 * Library ID: 42295079D79ABAC2
 * Library file: iTunes Music Library.xml
-* Music folder: D:/Music/MusicBee/
+* Music folder: E:/Musique/MusicBee/
 * Major Version: 1
 * Minor Version: 1
-* Number of tracks: 4211
-* Number of playlists: 20
-* Number of playlist folders: 0
+* Number of tracks: 5210
+* Number of playlists: 34
+* Number of playlist folders: 9
 ```
 
 `Library` parses everything on construction:
