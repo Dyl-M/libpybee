@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
 ### Added
 
 - `MissingTrackError` (a `KeyError`) when a playlist references a track absent from the library, naming the playlist
@@ -29,7 +31,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking:** `Library.playlist_folders` holds `PlaylistFolder` objects instead of dicts: `folder["folder_name"]`
   becomes `folder.name`, `folder_alternate_id` becomes `id`, `parent_id` and `playlists` become attributes
 - `repr()` of a `Playlist` leaves out its tracks
-
 - API reference: every `Track`, `Playlist` and `Library` attribute is listed with its type, default and XML
   tag, documented next to its definition, instead of hand-written tables
 - API reference: document iteration over `Track` and `Playlist` attributes (`__iter__`, as used by `dict(track)`)
@@ -147,7 +148,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Source code inherited from libpytunes
 
-[Unreleased]: https://github.com/Dyl-M/libpybee/compare/v0.3.0...dev
+[Unreleased]: https://github.com/Dyl-M/libpybee/compare/v0.4.0...dev
+[0.4.0]: https://github.com/Dyl-M/libpybee/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Dyl-M/libpybee/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/Dyl-M/libpybee/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Dyl-M/libpybee/compare/v0.1.1...v0.2.0
