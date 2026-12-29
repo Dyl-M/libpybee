@@ -10,7 +10,9 @@
 - [x] Sphinx + Furo documentation
 - [ ] conda-forge: recipe in review (`conda-forge/staged-recipes#36368`), then badge + `conda install` in the docs
 
-## Next — fixes from more real exports
+## v0.4.0 — API cleanup and search (released 2026-12-29)
+
+### Fixes from more real exports
 
 Three more user exports (5210, 26760 and 739 tracks, MusicBee 3.6 and 3.7; kept out of the repository) were checked
 against the parser and this roadmap, along with both fixtures.
@@ -21,7 +23,7 @@ against the parser and this roadmap, along with both fixtures.
 - [x] Tell banned tracks (`Love` = `"B"`) from loved ones (`"L"`): `Track.banned`
 - [x] Keep a stream's `http://` `Location` as is (its host was dropped)
 
-## Next — API cleanup (small changes, mostly breaking: group them in one release)
+### API cleanup (small changes, mostly breaking: grouped in one release)
 
 - [x] Leave `Playlist.tracks` out of `repr()` (`field(repr=False)`): a 516-track playlist's repr is 520k characters
 - [x] `artist_list`, `genre`, `composer_list` and `grouping` as tuples in MusicBee's order, deduplicated, default
@@ -61,9 +63,9 @@ against the parser and this roadmap, along with both fixtures.
 The binary database can be read without exporting: on a 5440-record file every library track matched its XML twin (size,
 sample rate, bitrate, duration, rating, play count, dates). It also holds data the XML drops: artist roles (main,
 featured, presenter, remixer; the XML only keeps their order), ReplayGain values, sub-second dates, and files outside
-the library. It cannot replace the XML:
-no playlists (stored in separate files), no `Track ID` / `Persistent ID` (the export generates them), an
-undocumented format that MusicBee can change in any version, and some tag codes and header bytes still unidentified.
+the library. It cannot replace the XML: no playlists (stored in separate files), no `Track ID` / `Persistent ID` (the
+export generates them), an undocumented format that MusicBee can change in any version, and some tag codes and header
+bytes still unidentified.
 
 - [ ] Synthetic `.mbl` fixture (a personal database can't be shipped) and a header version check: the byte at offset 4
   is `02` or `03` in two databases written by the same MusicBee 3.7
