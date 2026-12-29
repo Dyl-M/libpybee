@@ -41,6 +41,10 @@ library = libpybee.Library("iTunes Music Library.xml")
 # `tracks` maps each track ID to a `Track` object
 for track in library.tracks.values():
     print(track)  # [track.id] track.artist - track.title
+
+# Ranked full-text search, ignoring case and accents
+for track in library.search_tracks("beyonce"):
+    print(track.title)
 ```
 
 More samples in the [documentation](https://dyl-m.github.io/libpybee/examples.html).

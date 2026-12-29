@@ -55,8 +55,8 @@ print(library)
 - `library.tracks` — `{track_id: Track}`. Keys are the XML `Track ID` zero-padded to the number of digits of the
   track count (`"0001"` in a library of 4211 tracks).
 - `library.playlists` — `{playlist_id: Playlist}`. A playlist's `tracks` are the same objects as in `library.tracks`.
-- `library.playlist_folders` — `{persistent_id: folder}` where each folder is a dict with `folder_name`,
-  `folder_alternate_id`, `parent_id` (persistent ID of the parent folder, `None` at the top level) and `playlists`.
+- `library.playlist_folders` — `{persistent_id: PlaylistFolder}`, nested folders included. A folder links to its
+  `parent` (`None` at the top level), its child `folders` and its `playlists`; a playlist links back to its `folder`.
 
 `Library` also reads the same MusicBee XML export from a binary file-like object, for a file kept in an archive or
 downloaded in memory (iTunes binary plists are not supported):
@@ -77,5 +77,6 @@ Values keep the type MusicBee writes in the XML. Most are plain `int`, `str`, `b
 
 - `year` is an `int` (`2015`) or, when MusicBee stores a full date, a free-form string (`"21/05/2013"`,
   `"2022.12.31"`). libpybee does not guess the format.
-- `release_date` (XML `Original Year`) and `episode_date` are strings.
+- `original_year` (XML `Original Year`, a release date despite its name) is a tuple of strings, one per date, each
+  as written (`("2013-05-21",)`, `("2013", "2014-02-10")`). `episode_date` is a string.
 - `rating` and `album_rating` are integers from 0 to 100 (MusicBee stores half-stars as steps of 10).

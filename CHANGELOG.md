@@ -7,6 +7,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-29
+
+### Added
+
+- `MissingTrackError` (a `KeyError`) when a playlist references a track absent from the library, naming the playlist
+  and the track ID
+- `Track.banned` (`Love` tag set to `"B"`)
+- `PlaylistFolder`, with its `parent` folder, child `folders` and `playlists`; `Playlist.folder` links a playlist to
+  its folder. Two folders with the same persistent ID raise `DuplicatePlaylistError`
+- Full-text search: `Library.search_tracks()` (title, artists, album artist, album, composers, genres),
+  `Library.search_playlists()` (name, description) and `Playlist.search()`, ranked, ignoring case and accents, in
+  the tantivy query language, with optional typo tolerance (`fuzzy=True`) and a `limit` (10 by default)
+- `tantivy` runtime dependency (`>=0.27,<0.28`), the search engine
+
+### Changed
+
+- **Breaking:** `Track.artist_list`, `genre`, `composer_list` and `grouping` are tuples in MusicBee's order, repeats
+  dropped, instead of sorted lists; `grouping` defaults to `()` instead of `None`. A list never equals a tuple:
+  compare with `("House",)`, not `["House"]`
+- **Breaking:** `Track.release_date` is renamed `original_year`, after its XML tag (`Original Year`), and is a tuple
+  of dates split on `"; "`, each kept as written (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`), default `()`
+- **Breaking:** `Library.playlist_folders` holds `PlaylistFolder` objects instead of dicts: `folder["folder_name"]`
+  becomes `folder.name`, `folder_alternate_id` becomes `id`, `parent_id` and `playlists` become attributes
+- `repr()` of a `Playlist` leaves out its tracks
+- API reference: every `Track`, `Playlist` and `Library` attribute is listed with its type, default and XML
+  tag, documented next to its definition, instead of hand-written tables
+- API reference: document iteration over `Track` and `Playlist` attributes (`__iter__`, as used by `dict(track)`)
+
+### Removed
+
+- The `unidecode` dependency
+- **Breaking:** `Playlist.all_items`: MusicBee writes `All Items` as `True` on every playlist and folder
+
+### Fixed
+
+- Libraries with text in a numeric tag (`A1` or `1-12` as track number, `CD` as disc number, `128.000000` as BPM)
+  load instead of failing in `plistlib`: those tags are read as `None`, with one `UserWarning` per library listing
+  every track ID, tag and value to fix in MusicBee. A BPM written as a decimal becomes a number instead (`179`, or a
+  `float` such as `128.5`)
+- Banned tracks (`Love` set to `"B"`) are no longer reported as loved
+- `Track.file_location` keeps a stream's `http://` URL as is instead of dropping its host
+
 ## [0.3.0] - 2026-12-24
 
 ### Added
@@ -106,7 +148,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Source code inherited from libpytunes
 
-[Unreleased]: https://github.com/Dyl-M/libpybee/compare/v0.3.0...dev
+[Unreleased]: https://github.com/Dyl-M/libpybee/compare/v0.4.0...dev
+[0.4.0]: https://github.com/Dyl-M/libpybee/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Dyl-M/libpybee/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/Dyl-M/libpybee/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Dyl-M/libpybee/compare/v0.1.1...v0.2.0
