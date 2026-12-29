@@ -9,7 +9,7 @@ import plistlib
 import pytest
 
 # Local
-from libpybee import DuplicatePlaylistError, DuplicateTrackError, Library
+from libpybee import DuplicatePlaylistError, DuplicateTrackError, Library, MissingTrackError
 
 
 def _xml(tracks: dict, playlists: list) -> io.BytesIO:
@@ -64,11 +64,56 @@ def test_track_fields(lib_01) -> None:
 
 
 def test_multi_tags(lib_01) -> None:
-    """Verify multi-valued composers are collected and sorted."""
+    """Verify multi-valued tags are tuples, every track having at least one artist."""
     multi = [t for t in lib_01.tracks.values() if len(t.composer_list) > 1]
     assert multi
-    assert all(t.composer_list == sorted(t.composer_list, key=str.lower) for t in multi)
+    assert all(isinstance(t.composer_list, tuple) for t in multi)
     assert all(t.artist_list for t in lib_01.tracks.values())
+
+
+@pytest.mark.parametrize(
+    ("tags", "expected"),
+    [
+        (
+            {"Artist1": "Zedd", "Artist2": "Alessia Cara", "Artist3": "Zedd", "Artist": "Zedd & Alessia Cara"},
+            ("Zedd", "Alessia Cara"),
+        ),
+        ({"Artist1": "Zedd", "Artist3": "Ignored"}, ("Zedd",)),
+        ({"Artist": "deadmau5"}, ("deadmau5",)),
+        ({}, ()),
+    ],
+)
+def test_multi_tag_order(tags, expected) -> None:
+    """Verify multi-valued tags keep MusicBee's order, drop repeats and fall back to the single tag."""
+    assert Library(_xml({"1": {"Track ID": 1, **tags}}, [])).tracks["1"].artist_list == expected
+
+
+@pytest.mark.parametrize(("tags", "expected"), [({"Grouping": "Night; Drive; Night"}, ("Night", "Drive")), ({}, ())])
+def test_grouping(tags, expected) -> None:
+    """Verify Grouping is split on "; " in order, without repeats, and defaults to an empty tuple."""
+    assert Library(_xml({"1": {"Track ID": 1, **tags}}, [])).tracks["1"].grouping == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("2013-05-21; 2014; 2013-05-21", ("2013-05-21", "2014")),
+        ("2013-05", ("2013-05",)),
+        ("213-05-21", ("213-05-21",)),
+        (None, ()),
+    ],
+)
+def test_original_year(value, expected) -> None:
+    """Verify Original Year is split on "; " in order, without repeats, each date kept as written."""
+    tags = {} if value is None else {"Original Year": value}
+    assert Library(_xml({"1": {"Track ID": 1, **tags}}, [])).tracks["1"].original_year == expected
+
+
+def test_original_year_fixture(lib_01) -> None:
+    """Verify the fixture's several-date Original Year values are split into tuples of strings."""
+    years = [t.original_year for t in lib_01.tracks.values() if t.original_year]
+    assert all(isinstance(y, tuple) and all(isinstance(d, str) for d in y) for y in years)
+    assert sum(len(y) > 1 for y in years) == 22
 
 
 def test_start_stop_time(lib_01) -> None:
@@ -83,6 +128,75 @@ def test_loved(lib_02) -> None:
     assert sum(t.loved for t in lib_02.tracks.values()) == 75
 
 
+@pytest.mark.parametrize(
+    ("tags", "flags"), [({"Love": "L"}, (True, False)), ({"Love": "B"}, (False, True)), ({}, (False, False))]
+)
+def test_love_and_ban(tags, flags) -> None:
+    """Verify the Love tag tells loved ("L") from banned ("B") tracks."""
+    track = Library(_xml({"1": {"Track ID": 1, **tags}}, [])).tracks["1"]
+    assert (track.loved, track.banned) == flags
+
+
+def _typed_integers(*raws: bytes, tag: str = "Track Number") -> io.BytesIO:
+    """Build a library of one track per raw value, each written by hand inside `<integer>` as MusicBee does."""
+    xml = _xml({str(i): {"Track ID": i, tag: 1000 + i} for i in range(1, len(raws) + 1)}, []).getvalue()
+    for i, raw in enumerate(raws, 1):
+        xml = xml.replace(b"<integer>%d</integer>" % (1000 + i), b"<integer>" + raw + b"</integer>")
+    return io.BytesIO(xml)
+
+
+@pytest.mark.parametrize(
+    ("tag", "raw"),
+    [
+        ("Track Number", b"A1"),
+        ("Track Number", b"1-12"),
+        ("Track Number", b"128.000000"),
+        ("Disc Number", b"CD"),
+        ("BPM", b"fast"),
+    ],
+)
+def test_numeric_tag_text(tag, raw) -> None:
+    """Verify a numeric tag holding text is read as None, with a warning naming the track, tag and value."""
+    with pytest.warns(
+        UserWarning, match=f"^1 numeric tag\\(s\\) hold text.*: track 1 {tag} '{raw.decode()}'$"
+    ) as record:
+        track = Library(_typed_integers(raw, tag=tag)).tracks["1"]
+    assert track.to_dict()[tag.lower().replace(" ", "_")] is None
+    assert record[0].filename == __file__  # points at the Library() call
+
+
+@pytest.mark.filterwarnings("error")
+@pytest.mark.parametrize(
+    ("tag", "raw", "value"),
+    [
+        ("Track Number", b"7", 7),
+        ("Track Number", b"-3", -3),
+        ("BPM", b"179.000000", 179),
+        ("BPM", b"128.5", 128.5),
+        ("BPM", b"128", 128),
+    ],
+)
+def test_numeric_tag_number(tag, raw, value) -> None:
+    """Verify whole numbers stay int and a decimal BPM becomes a number (int when whole), without a warning."""
+    number = Library(_typed_integers(raw, tag=tag)).tracks["1"].to_dict()[tag.lower().replace(" ", "_")]
+    assert (number, type(number)) == (value, type(value))
+
+
+def test_numeric_tag_text_single_warning() -> None:
+    """Verify every numeric tag holding text is listed in one warning per library."""
+    with pytest.warns(
+        UserWarning, match="^2 numeric tag.*: track 1 Track Number 'A1', track 2 Track Number 'B2'$"
+    ) as rec:
+        Library(_typed_integers(b"A1", b"B2"))
+    assert len(rec) == 1
+
+
+def test_counts_default_to_zero() -> None:
+    """Verify play and skip counts default to 0 when MusicBee writes no tag."""
+    track = Library(_xml({"1": {"Track ID": 1}}, [])).tracks["1"]
+    assert (track.play_count, track.skip_count) == (0, 0)
+
+
 def test_duplicate_track_id() -> None:
     """Verify two tracks with the same ID raise DuplicateTrackError."""
     with pytest.raises(DuplicateTrackError):
@@ -94,6 +208,7 @@ def test_duplicate_track_id() -> None:
     [
         ("file://localhost/D:/My%20Music/a.mp3", "D:/My Music/a.mp3"),
         ("file://localhost/home/me/a.mp3", "/home/me/a.mp3"),
+        ("http://radio.example/live%20mix", "http://radio.example/live%20mix"),
     ],
 )
 def test_file_location(url, path) -> None:
@@ -118,21 +233,60 @@ def test_folders(lib_02) -> None:
     folders = lib_02.playlist_folders
     assert len(folders) == 18
     assert len(lib_02.playlists) == 54
-    nested = [f for f in folders.values() if f["parent_id"]]
-    assert len(nested) == 12
-    assert all(f["parent_id"] in folders for f in nested)
-    in_folders = [p for f in folders.values() for p in f["playlists"]]
-    assert all(p.folder_id in folders for p in in_folders)
+    assert len([f for f in folders.values() if f.parent_id]) == 12
+    children = [(f, child) for f in folders.values() for child in f.folders]
+    assert len(children) == 12
+    assert all(child.parent is f and child.parent_id == f.persistent_id for f, child in children)
+    in_folders = [(f, p) for f in folders.values() for p in f.playlists]
+    assert in_folders
+    assert all(p.folder is f and p.folder_id == f.persistent_id for f, p in in_folders)
+    assert all(p.folder is None for p in lib_02.playlists.values() if p.folder_id is None)
 
 
 def test_playlist_before_its_folder() -> None:
-    """Verify a playlist listed before its folder is still attached to it."""
+    """Verify a playlist and a folder listed before their parent folder are still attached to it."""
     playlists = [
-        {"Playlist ID": 2, "Name": "Child", "Parent Persistent ID": "F"},
+        {"Playlist ID": 3, "Name": "Child", "Parent Persistent ID": "F"},
+        {"Playlist ID": 2, "Name": "Sub", "Folder": True, "Playlist Persistent ID": "S", "Parent Persistent ID": "F"},
         {"Playlist ID": 1, "Name": "Folder", "Folder": True, "Playlist Persistent ID": "F"},
     ]
     library = Library(_xml({}, playlists))
-    assert library.playlist_folders["F"]["playlists"] == [library.playlists["2"]]
+    folder, sub = library.playlist_folders["F"], library.playlist_folders["S"]
+    assert (folder.id, folder.name, folder.persistent_id, folder.parent_id) == ("1", "Folder", "F", None)
+    assert folder.playlists == [library.playlists["3"]]
+    assert library.playlists["3"].folder is folder
+    assert folder.folders == [sub]
+    assert sub.parent is folder
+    assert folder.parent is None
+
+
+def test_playlist_with_missing_folder() -> None:
+    """Verify a playlist or folder whose parent folder is absent loads without being attached to any folder."""
+    playlists = [
+        {"Playlist ID": 1, "Name": "Orphan", "Parent Persistent ID": "MISSING"},
+        {"Playlist ID": 2, "Folder": True, "Playlist Persistent ID": "F", "Parent Persistent ID": "MISSING"},
+    ]
+    library = Library(_xml({}, playlists))
+    assert library.playlists["1"].folder_id == "MISSING"
+    assert library.playlists["1"].folder is None
+    assert library.playlist_folders["F"].parent_id == "MISSING"
+    assert library.playlist_folders["F"].parent is None
+
+
+def test_duplicate_folder() -> None:
+    """Verify two folders sharing a persistent ID raise DuplicatePlaylistError."""
+    folder = {"Folder": True, "Playlist Persistent ID": "F"}
+    with pytest.raises(DuplicatePlaylistError, match="Playlist folder F already exists"):
+        Library(_xml({}, [{"Playlist ID": 1, **folder}, {"Playlist ID": 2, **folder}]))
+
+
+def test_missing_playlist_track() -> None:
+    """Verify a playlist referencing an absent track raises MissingTrackError, still a KeyError."""
+    playlists = [{"Playlist ID": 7, "Playlist Items": [{"Track ID": 1}, {"Track ID": 2}]}]
+    with pytest.raises(MissingTrackError, match="Playlist 7 references Track ID 2") as error:
+        Library(_xml({"1": {"Track ID": 1}}, playlists))
+    assert isinstance(error.value, KeyError)
+    assert str(error.value) == "Playlist 7 references Track ID 2, absent from this library."
 
 
 def test_duplicate_playlist_id() -> None:

@@ -13,8 +13,8 @@ for track in library.tracks.values():
 
 ## Get all tracks mentioning an artist
 
-`artist_list` holds every artist MusicBee knows for the track (main artists, guests, remixers), so a search on it
-also finds featured appearances and remixes.
+`artist_list` holds every artist MusicBee knows for the track (main artists, guests, remixers), in MusicBee's order,
+so a search on it also finds featured appearances and remixes.
 
 ```python
 import libpybee
@@ -25,6 +25,30 @@ retro_tracks = [track for track in library.tracks.values() if "RetroVision" in t
 
 for track in retro_tracks:
     print(track.title)
+```
+
+## Search tracks and playlists
+
+`search_tracks()` matches the title, artists, album artist, album, composers and genres, best match first (a title
+match ranks highest). Case and accents are ignored, so `beyonce` finds `Beyoncé`. The query follows
+[the tantivy query language](https://docs.rs/tantivy/latest/tantivy/query/struct.QueryParser.html): `"phrases"`,
+fields (`artist:`, `album_artist:`, `album:`, `composer:`, `genre:`, `title:`), `AND` / `OR` and `-word` to exclude.
+Text that isn't valid syntax as typed, such as a title with a colon or brackets (`Re: Stacks`), is searched as a
+phrase.
+
+```python
+import libpybee
+
+library = libpybee.Library("iTunes Music Library.xml")
+
+# The 10 best matches, then every match
+library.search_tracks("strobe")
+library.search_tracks("artist:deadmau5 -remix", limit=None)
+# One typo away per word
+library.search_tracks("deadmau", fuzzy=True)
+# Playlists by name, then description; tracks within one playlist
+library.search_playlists("chill")
+library.playlists["1234"].search("house")
 ```
 
 ## Export the library as JSON
@@ -64,26 +88,23 @@ with open("playlist.csv", "w", encoding="utf-8", newline="") as csv_file:
 
 ## Display playlists by folder
 
-Folders can be nested: `parent_id` is the persistent ID of the parent folder, `None` at the top level.
+Folders can be nested: `parent` is the parent folder, `None` at the top level, and `folders` holds the child folders.
 
 ```python
 import libpybee
 
 library = libpybee.Library("iTunes Music Library.xml")
-folders = library.playlist_folders
 
 
-def show(folder_id: str, depth: int = 0) -> None:
-    folder = folders[folder_id]
-    print("  " * depth + f"FOLDER: {folder['folder_name']}")
-    for playlist in folder["playlists"]:
+def show(folder: libpybee.PlaylistFolder, depth: int = 0) -> None:
+    print("  " * depth + f"FOLDER: {folder.name}")
+    for playlist in folder.playlists:
         print("  " * (depth + 1) + str(playlist))
-    for child_id, child in folders.items():
-        if child["parent_id"] == folder_id:
-            show(child_id, depth + 1)
+    for child in folder.folders:
+        show(child, depth + 1)
 
 
-for folder_id, folder in folders.items():
-    if folder["parent_id"] is None:
-        show(folder_id)
+for folder in library.playlist_folders.values():
+    if folder.parent is None:
+        show(folder)
 ```

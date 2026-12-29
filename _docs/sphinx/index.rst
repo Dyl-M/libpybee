@@ -15,11 +15,14 @@ Features
 --------
 
 - **Tracks** — every track as a typed :class:`~libpybee.Track` dataclass (tags, ratings, play counts, dates, file path)
-- **Multi-valued tags** — artists, genres and composers split from MusicBee's ``Artist1``, ``Artist2``, ... tags
+- **Multi-valued tags** — artists, genres and composers split from MusicBee's ``Artist1``, ``Artist2``, ... tags,
+  as tuples in MusicBee's order
 - **Playlists & folders** — :class:`~libpybee.Playlist` objects holding the library's own ``Track`` objects, grouped
   by (nested) playlist folders
+- **Search** — ranked full-text search of tracks and playlists, ignoring case and accents, with optional typo
+  tolerance (powered by `tantivy <https://github.com/quickwit-oss/tantivy-py>`_)
 - **Path or stream** — load the MusicBee XML export from a file path or an in-memory binary stream
-- **Typed** — full type hints, ``py.typed`` marker, a single dependency (``unidecode``)
+- **Typed** — full type hints, ``py.typed`` marker
 
 Quick example
 -------------
