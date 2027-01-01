@@ -25,11 +25,6 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.PAT }}
 
-      - name: Update Sphinx copyright year
-        run: |
-          YEAR=$(date +%Y)
-          sed -i "s/copyright = \"[0-9]\\{4\\},/copyright = \"$YEAR,/" _docs/sphinx/conf.py
-
       - uses: FantasticFiasco/action-update-license-year@v3
         with:
           token: ${{ secrets.PAT }}
