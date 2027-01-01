@@ -4,8 +4,9 @@
 
 project = "libpybee"
 author = "Dylan Monfret"
+# Sphinx replaces %Y with the build year
 # noinspection PyShadowingBuiltins
-copyright = "2026, Dylan Monfret @Dyl-M"
+copyright = "2024-%Y, Dylan Monfret @Dyl-M"
 
 # -- General configuration ---------------------------------------------------
 
